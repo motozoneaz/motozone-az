@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101820"><meta name="description" content="MOTOZONE AZ bike service booking, service prices, bike care tips and mechanic directory.">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<title>MOTOZONE AZ | Bike Care</title>
+<style>
+:root{--bg:#101820;--panel:#1b2935;--panel2:#243544;--text:#f5f7fa;--muted:#b7c3ce;--accent:#f59e0b;--line:#344654;--green:#34d399}
+*{box-sizing:border-box}body{margin:0;background:#0c141b;color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(135deg,#101820,#263b4c);padding:22px 16px 18px;border-bottom:1px solid var(--line)}
+.wrap{max-width:980px;margin:auto;padding:0 14px}.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:14px;background:var(--accent);color:#111;display:grid;place-items:center;font-weight:1000;font-size:18px}.brand h1{font-size:22px;margin:0;letter-spacing:1px}.tag{font-size:11px;color:var(--accent);font-weight:800;letter-spacing:1.5px}
+header p{color:var(--muted);margin:14px 0 0}.nav{display:flex;gap:8px;overflow:auto;padding:14px 0}.nav button{white-space:nowrap;background:var(--panel);color:var(--text);border:1px solid var(--line);padding:10px 13px;border-radius:999px}
+.nav button.active{background:var(--accent);color:#111;border-color:var(--accent);font-weight:800}
+main{padding:8px 0 40px}.hero{background:linear-gradient(120deg,#243544,#17232e);border:1px solid var(--line);border-radius:20px;padding:20px;margin:10px 0 18px}.hero h2{font-size:26px;margin:0 0 8px}.hero p{color:var(--muted);margin:0 0 16px}.btn{border:0;border-radius:11px;background:var(--accent);color:#151515;padding:11px 15px;font-weight:800;cursor:pointer}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}.card h3{margin:0 0 7px;font-size:17px}.card p{margin:0;color:var(--muted);line-height:1.5}.icon{font-size:25px;margin-bottom:8px}.section{display:none}.section.active{display:block}.section h2{font-size:22px;margin:12px 0}.muted{color:var(--muted)}form{display:grid;gap:11px;max-width:620px}label{display:grid;gap:6px;color:var(--muted);font-size:13px}input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0e1820;color:var(--text);font:inherit}textarea{min-height:85px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}td:last-child,th:last-child{text-align:right}.price{color:var(--green);font-weight:800}.notice{background:#352b18;border:1px solid #74531b;padding:12px;border-radius:12px;color:#fbd38d;font-size:13px;margin:12px 0}.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.small{font-size:12px;color:var(--muted)}footer{border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:12px}.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand"><div class="logo">MZ</div><div><h1>MOTOZONE AZ</h1><div class="tag">YOUR BIKE CARE PARTNER</div></div></div>
+ <p>Book service · Check prices · Learn bike care · Find mechanics across India</p>
+ <nav class="nav" aria-label="Main navigation">
+  <button class="active" data-tab="home">Home</button><button data-tab="booking">Book Service</button><button data-tab="prices">Service Cost</button><button data-tab="learn">Bike Help</button><button data-tab="mechanics">Mechanics</button><button data-tab="admin">Admin</button>
+ </nav>
+</div></header>
+<main class="wrap">
+<section id="home" class="section active">
+ <div class="hero"><h2>Ride safe. Maintain smart.</h2><p>Your bike service companion. Book a workshop visit or learn simple checks for common bike problems.</p><button class="btn" onclick="showTab('booking')">Book a Service</button> <button class="btn secondary" onclick="showTab('prices')">View Service Prices</button></div>
+ <div class="grid">
+  <article class="card"><div class="icon">🛠️</div><h3>Service Booking</h3><p>Send a service request with bike details, preferred date and issue.</p></article>
+  <article class="card"><div class="icon">₹</div><h3>Transparent Cost</h3><p>See sample labour estimates. Final price depends on bike model and parts.</p></article>
+  <article class="card"><div class="icon">📘</div><h3>DIY Bike Help</h3><p>Understand common faults and safe basic checks before visiting a mechanic.</p></article>
+  <article class="card"><div class="icon">👨‍🔧</div><h3>Mechanic Directory</h3><p>Explore mechanics. Listings shown here are demo entries until verified.</p></article>
+ </div>
+ <div class="notice">Demo version: bookings are saved only on this device. Online booking, verified mechanic profiles and owner-only admin access need a secure backend before public launch.</div>
+</section>
+<section id="booking" class="section">
+ <h2>Book a Bike Service</h2><p class="muted">Fill in your details. This demo saves the request in this browser only.</p>
+ <form id="bookingForm">
+  <label>Customer name<input name="name" required placeholder="Your full name"></label>
+  <label>Mobile number<input name="phone" required inputmode="tel" pattern="[0-9+ -]{10,15}" placeholder="10-digit mobile number"></label>
+  <label>City / PIN code<input name="location" required placeholder="e.g. Silchar, Assam"></label>
+  <label>Bike company and model<input name="bike" required placeholder="e.g. Hero Splendor Plus"></label>
+  <label>Service required<select name="service" required><option value="">Select service</option><option>General Service</option><option>Engine Oil Change</option><option>Brake Service</option><option>Chain Cleaning & Lubrication</option><option>Air Filter Cleaning</option><option>Engine / Starting Problem Diagnosis</option><option>Full Bike Checkup</option></select></label>
+  <label>Preferred date<input name="date" type="date" required></label>
+  <label>Describe the problem<textarea name="issue" placeholder="Tell us what is happening with your bike"></textarea></label>
+  <button class="btn" type="submit">Submit Booking Request</button>
+ </form><div id="bookingResult" class="notice hidden"></div>
+</section>
+<section id="prices" class="section">
+ <h2>Service Cost (Sample Estimates)</h2><p class="muted">Indicative labour prices only. Oil, spare parts, taxes and additional repairs may cost extra.</p>
+ <div class="card"><div id="priceList">
+  <div class="item"><span>General Bike Service</span><b class="price">₹399 onwards</b></div>
+  <div class="item"><span>Engine Oil Change – labour</span><b class="price">₹100 onwards</b></div>
+  <div class="item"><span>Brake Service</span><b class="price">₹150 onwards</b></div>
+  <div class="item"><span>Chain Cleaning & Lubrication</span><b class="price">₹149 onwards</b></div>
+  <div class="item"><span>Air Filter Cleaning</span><b class="price">₹99 onwards</b></div>
+  <div class="item"><span>Spark Plug Check</span><b class="price">₹50 onwards</b></div>
+  <div class="item"><span>Full Bike Checkup</span><b class="price">₹199 onwards</b></div>
+ </div></div><div class="notice">Prices above are placeholders for the demo. Confirm your actual rates before publishing. The owner can update them in the future Admin Panel.</div>
+</section>
+<section id="learn" class="section">
+ <h2>Common Bike Problems & Safe Checks</h2>
+ <div class="grid">
+  <article class="card"><h3>🔋 Bike not starting</h3><p>Check the engine kill switch, side-stand position, fuel level and whether the battery/lights appear weak. If wiring smells burnt or a fuse keeps blowing, stop and visit a mechanic.</p></article>
+  <article class="card"><h3>⚡ Weak battery / dim lights</h3><p>Look for loose or corroded battery terminals without touching exposed wires. If the battery swells, leaks or heats up, do not use or charge it.</p></article>
+  <article class="card"><h3>🛞 Brake feels weak</h3><p>Do not ride. Check for visible fluid leaks or very low brake fluid only if you know the correct reservoir. Get the brake system inspected by a mechanic.</p></article>
+  <article class="card"><h3>⛓️ Chain noise</h3><p>Park the bike safely with engine off. A mechanic or experienced owner can inspect chain slack, lubrication and sprocket wear. Never touch a moving chain.</p></article>
+  <article class="card"><h3>⛽ Mileage reduced</h3><p>Check tyre pressure, air filter service schedule and chain condition. Avoid adjusting fuel injection or carburettor settings without proper tools and training.</p></article>
+  <article class="card"><h3>🌡️ Engine overheating</h3><p>Stop safely and switch off. Never open a hot radiator cap. If there is steam, coolant leakage or warning light, arrange professional inspection.</p></article>
+ </div>
+ <div class="notice">Safety first: these are general checks, not a substitute for a trained mechanic. Never work near a running engine, hot exhaust, moving chain or unsupported motorcycle.</div>
+</section>
+<section id="mechanics" class="section">
+ <h2>Find a Mechanic – India</h2><p class="muted">Mechanic directory is prepared for all-India listings. These are sample profiles, not real or verified contacts.</p>
+ <div class="grid">
+  <article class="card"><h3>Mechanic listing format</h3><p><b>Name:</b> To be registered<br><b>City / PIN:</b> Add location<br><b>Speciality:</b> Two-wheeler service<br><b>Experience:</b> To be verified<br><b>Contact:</b> Add verified number</p><span class="small">Demo profile – not bookable</span></article>
+  <article class="card"><h3>Join as a Mechanic</h3><p>Mechanics can apply to be listed after identity, contact and workshop details are checked by the app owner.</p><button class="btn secondary" onclick="alert('Mechanic registration will be enabled after the secure online database is connected.')">Registration coming soon</button></article>
+ </div>
+</section>
+<section id="admin" class="section">
+ <h2>Owner Admin – Demo</h2><div class="notice">This is a local preview only, not a secure admin login. Do not enter passwords or sensitive information here.</div>
+ <div class="card"><h3>Bookings on this device</h3><div id="bookingList" class="muted">No bookings yet.</div><button class="btn secondary" id="clearBookings">Clear demo bookings</button></div>
+</section>
+</main>
+<footer><div class="wrap">© MOTOZONE AZ · Bike Care & Service · Demo PWA</div></footer>
+<script>
+const tabs=[...document.querySelectorAll('[data-tab]')];
+function showTab(id){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));tabs.forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='admin')renderBookings();window.scrollTo({top:0,behavior:'smooth'});}
+tabs.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+const form=document.getElementById('bookingForm');
+function getBookings(){try{return JSON.parse(localStorage.getItem('mza_demo_bookings')||'[]')}catch(e){return []}}
+function renderBookings(){const list=getBookings();document.getElementById('bookingList').innerHTML=list.length?list.map((b,i)=>`<div class="item"><span><b>${i+1}. ${escapeHtml(b.name)}</b><br><span class="small">${escapeHtml(b.bike)} · ${escapeHtml(b.service)} · ${escapeHtml(b.date)}</span></span><span class="small">${escapeHtml(b.phone)}</span></div>`).join(''):'No bookings yet.'}
+function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+form.addEventListener('submit',e=>{e.preventDefault();const b=Object.fromEntries(new FormData(form).entries());const list=getBookings();list.push(b);localStorage.setItem('mza_demo_bookings',JSON.stringify(list));const out=document.getElementById('bookingResult');out.textContent='Demo booking saved on this device. This has not been sent to a workshop. For a real booking system, connect an online database and notifications.';out.classList.remove('hidden');form.reset();});
+document.getElementById('clearBookings').addEventListener('click',()=>{localStorage.removeItem('mza_demo_bookings');renderBookings()});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script>
+</body></html>

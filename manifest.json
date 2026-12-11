@@ -1,0 +1,11 @@
+{
+  "name": "MOTOZONE AZ Bike Care",
+  "short_name": "MOTOZONE AZ",
+  "description": "Bike service booking, service prices and bike care knowledge",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c141b",
+  "theme_color": "#101820",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
