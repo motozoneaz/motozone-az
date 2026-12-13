@@ -226,5 +226,32 @@ document.getElementById('forgotBtn').addEventListener('click', async () => {
     ? error.message
     : 'Password reset link aapke Gmail par bhej diya gaya hai.';
 });
+  document.getElementById('resetBtn').addEventListener('click', async () => {
+  const password = document.getElementById('newPassword').value;
+  const confirm = document.getElementById('confirmPassword').value;
+  const msg = document.getElementById('resetMessage');
+
+  if (password.length < 6) {
+    msg.textContent = 'Password kam se kam 6 characters ka hona chahiye.';
+    return;
+  }
+
+  if (password !== confirm) {
+    msg.textContent = 'Dono password match nahi karte.';
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.updateUser({
+    password: password
+  });
+
+  msg.textContent = error
+    ? error.message
+    : 'Password successfully update ho gaya!';
+
+  if (!error) {
+    document.getElementById('resetBox').style.display = 'none';
+  }
+});
 </script>
 </body></html
