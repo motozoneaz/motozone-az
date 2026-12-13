@@ -253,5 +253,13 @@ document.getElementById('forgotBtn').addEventListener('click', async () => {
     document.getElementById('resetBox').style.display = 'none';
   }
 });
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    document.getElementById('resetBox').style.display = 'block';
+    document.getElementById('authBox').style.display = 'block';
+    document.getElementById('authMessage').textContent =
+      'Ab apna naya password banayein.';
+  }
+});
 </script>
 </body></html
