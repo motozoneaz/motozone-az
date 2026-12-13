@@ -96,4 +96,11 @@ form.addEventListener('submit',e=>{e.preventDefault();const b=Object.fromEntries
 document.getElementById('clearBookings').addEventListener('click',()=>{localStorage.removeItem('mza_demo_bookings');renderBookings()});
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script>
+  const supabaseClient = window.supabase.createClient(
+  'https://myduzdrozmwbtkhckcdb.supabase.co',
+  sb_publishable_njwlQaPWhkxQ1myxbTZzlg_dh5BzGKo
+   </script>
+ );
 </body></html>
