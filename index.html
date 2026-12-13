@@ -177,7 +177,7 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
     .maybeSingle();
 
   if (roleError || !roleData) {
-    msg.textContent = 'Account role check failed.';
+   msg.textContent = roleError ? roleError.message : 'User role row not found.';
     return;
   }
 
