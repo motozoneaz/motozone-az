@@ -153,7 +153,6 @@ document.getElementById('signupBtn').addEventListener('click', async () => {
 
   msg.textContent = error ? error.message : 'Account created! Email check karo.';
 });
-
 document.getElementById('loginBtn').addEventListener('click', async () => {
   const email = document.getElementById('authEmail').value;
   const password = document.getElementById('authPassword').value;
@@ -164,7 +163,31 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
     password: password
   });
 
-  msg.textContent = error ? error.message : 'Login successful!';
+  if (error) {
+    msg.textContent = error.message;
+    return;
+  }
+
+  const user = data.user;
+
+  const { data: roleData, error: roleError } = await supabaseClient
+    .from('user_roles')
+    .select('role')
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  if (roleError || !roleData) {
+    msg.textContent = 'Account role check failed.';
+    return;
+  }
+
+  if (roleData.role === 'admin') {
+    msg.textContent = 'Owner Admin Login Successful!';
+    document.querySelector('[data-tab="admin"]').style.display = 'inline-block';
+  } else {
+    msg.textContent = 'Customer Login Successful!';
+    document.querySelector('[data-tab="admin"]').style.display = 'none';
+  }
 });
 </script>
 </body></html
