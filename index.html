@@ -16,6 +16,28 @@ main{padding:8px 0 40px}.hero{background:linear-gradient(120deg,#243544,#17232e)
 </style>
 </head>
 <body>
+ <div id="authBox" style="background:#222;color:white;padding:20px;margin:15px;border-radius:12px;">
+  <h2 style="color:orange;">MOTOZONE AZ</h2>
+  <h3>Customer Login / Signup</h3>
+
+  <input id="authEmail" type="email" placeholder="Enter your Email"
+  style="width:100%;padding:12px;margin:8px 0;">
+
+  <input id="authPassword" type="password" placeholder="Enter Password"
+  style="width:100%;padding:12px;margin:8px 0;">
+
+  <button id="signupBtn" style="padding:12px;background:orange;width:100%;">
+    Create Account
+  </button>
+
+  <br><br>
+
+  <button id="loginBtn" style="padding:12px;background:orange;width:100%;">
+    Login
+  </button>
+
+  <p id="authMessage"></p>
+</div>
 <header><div class="wrap">
  <div class="brand"><div class="logo">MZ</div><div><h1>MOTOZONE AZ</h1><div class="tag">YOUR BIKE CARE PARTNER</div></div></div>
  <p>Book service · Check prices · Learn bike care · Find mechanics across India</p>
@@ -103,4 +125,31 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
   'sb_publishable_njwlQaPWhkxQ1myxbTZzlg_dh5BzGKo'
    );
    </script>
+ <script>
+document.getElementById('signupBtn').addEventListener('click', async () => {
+  const email = document.getElementById('authEmail').value;
+  const password = document.getElementById('authPassword').value;
+  const msg = document.getElementById('authMessage');
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email: email,
+    password: password
+  });
+
+  msg.textContent = error ? error.message : 'Account created! Email check karo.';
+});
+
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  const email = document.getElementById('authEmail').value;
+  const password = document.getElementById('authPassword').value;
+  const msg = document.getElementById('authMessage');
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  msg.textContent = error ? error.message : 'Login successful!';
+});
+</script>
 </body></html
