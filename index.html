@@ -194,5 +194,22 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
     document.querySelector('[data-tab="admin"]').style.display = 'none';
   }
 });
+document.getElementById('forgotBtn').addEventListener('click', async () => {
+  const email = document.getElementById('authEmail').value;
+  const msg = document.getElementById('forgotMessage');
+
+  if (!email) {
+    msg.textContent = 'Pehle apna Gmail likho.';
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+    redirectTo: 'https://motozoneaz.github.io/motozone-az/'
+  });
+
+  msg.textContent = error
+    ? error.message
+    : 'Password reset link aapke Gmail par bhej diya gaya hai.';
+});
 </script>
 </body></html
