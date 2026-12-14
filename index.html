@@ -229,6 +229,26 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
     document.querySelector('[data-tab="admin"]').style.display = 'none';
   }
 });
+
+(async () => {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+
+  if (!session) return;
+
+  const { data: roleData, error } = await supabaseClient
+    .from('user_roles')
+    .select('role')
+    .eq('user_id', session.user.id)
+    .maybeSingle();
+
+  if (error || !roleData) return;
+
+  document.getElementById('authBox').style.display = 'none';
+
+  document.querySelector('[data-tab="admin"]').style.display =
+    roleData.role === 'admin' ? 'inline-block' : 'none';
+})();
+
 document.getElementById('forgotBtn').addEventListener('click', async () => {
   const email = document.getElementById('authEmail').value;
   const msg = document.getElementById('forgotMessage');
