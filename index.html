@@ -202,10 +202,10 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
   }
 
   if (roleData.role === 'admin') {
- document.getElementById('authBox').style.display = 'none';
+  document.getElementById('authBox').style.display = 'none';
   document.querySelector('[data-tab="admin"]').style.display = 'inline-block';
   } else {
-   document.getElementById('authBox').style.display = 'none';
+    document.getElementById('authBox').style.display = 'none'; 
     document.querySelector('[data-tab="admin"]').style.display = 'none';
   }
 });
