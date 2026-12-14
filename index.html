@@ -143,7 +143,27 @@ main{padding:8px 0 40px}.hero{background:linear-gradient(120deg,#243544,#17232e)
 <footer><div class="wrap">© MOTOZONE AZ · Bike Care & Service · Demo PWA</div></footer>
 <script>
 const tabs=[...document.querySelectorAll('[data-tab]')];
-function showTab(id){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));tabs.forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='admin')renderBookings();window.scrollTo({top:0,behavior:'smooth'});}
+
+function showTab(id){
+  const authBox = document.getElementById('authBox');
+  const adminTab = document.querySelector('[data-tab="admin"]');
+
+  if(authBox && authBox.style.display !== 'none'){
+    alert('Please login first.');
+    return;
+  }
+
+  if(id === 'admin' && (!adminTab || adminTab.style.display === 'none')){
+    alert('Admin access only.');
+    return;
+  }
+
+  document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));
+  tabs.forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+  if(id==='admin')renderBookings();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
 tabs.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 const form=document.getElementById('bookingForm');
 function getBookings(){try{return JSON.parse(localStorage.getItem('mza_demo_bookings')||'[]')}catch(e){return []}}
