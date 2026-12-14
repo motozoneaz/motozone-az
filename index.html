@@ -203,7 +203,7 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
 
   if (roleData.role === 'admin') {
     msg.textContent = 'Owner Admin Login Successful!';
-    document.querySelector('[data-tab="admin"]').style.display = 'inline-block';
+  document.querySelector('[data-tab="admin"]').style.display = 'none';
   } else {
     msg.textContent = 'Customer Login Successful!';
     document.querySelector('[data-tab="admin"]').style.display = 'none';
