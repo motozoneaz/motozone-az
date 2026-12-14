@@ -261,5 +261,17 @@ document.getElementById('forgotBtn').addEventListener('click', async () => {
       'Ab apna naya password banayein.';
   }
 });
+const url = new URL(window.location.href);
+
+if (
+  url.searchParams.has('code') ||
+  url.hash.includes('type=recovery') ||
+  url.hash.includes('access_token=')
+) {
+  document.getElementById('resetBox').style.display = 'block';
+  document.getElementById('authBox').style.display = 'block';
+  document.getElementById('authMessage').textContent =
+    'Ab apna naya password banayein.';
+}
 </script>
 </body></html
