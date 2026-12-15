@@ -170,7 +170,44 @@ const form=document.getElementById('bookingForm');
 function getBookings(){try{return JSON.parse(localStorage.getItem('mza_demo_bookings')||'[]')}catch(e){return []}}
 function renderBookings(){const list=getBookings();document.getElementById('bookingList').innerHTML=list.length?list.map((b,i)=>`<div class="item"><span><b>${i+1}. ${escapeHtml(b.name)}</b><br><span class="small">${escapeHtml(b.bike)} · ${escapeHtml(b.service)} · ${escapeHtml(b.date)}</span></span><span class="small">${escapeHtml(b.phone)}</span></div>`).join(''):'No bookings yet.'}
 function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-form.addEventListener('submit',e=>{e.preventDefault();const b=Object.fromEntries(new FormData(form).entries());const list=getBookings();list.push(b);localStorage.setItem('mza_demo_bookings',JSON.stringify(list));const out=document.getElementById('bookingResult');out.textContent='Demo booking saved on this device. This has not been sent to a workshop. For a real booking system, connect an online database and notifications.';out.classList.remove('hidden');form.reset();});
+ form.addEventListener('submit', async e => {
+  e.preventDefault();
+
+  const out = document.getElementById('bookingResult');
+  out.textContent = 'Booking save ho rahi hai...';
+  out.classList.remove('hidden');
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    out.textContent = 'Please login first.';
+    return;
+  }
+
+  const b = Object.fromEntries(new FormData(form).entries());
+
+  const { error } = await supabaseClient
+    .from('bookings')
+    .insert({
+      customer_id: user.id,
+      customer_name: b.name,
+      customer_phone: b.phone,
+      location: b.location,
+      bike_name: b.bike,
+      service_type: b.service,
+      booking_date: b.date || null,
+      problem_description: b.problem || null
+    });
+
+  if (error) {
+    out.textContent = 'Booking failed: ' + error.message;
+    return;
+  }
+
+  out.textContent = 'Booking successfully submitted!';
+  form.reset();
+});
 document.getElementById('clearBookings').addEventListener('click',()=>{localStorage.removeItem('mza_demo_bookings');renderBookings()});
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script>
