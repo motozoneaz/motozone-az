@@ -186,13 +186,14 @@ document.getElementById('signupBtn').addEventListener('click', async () => {
   const password = document.getElementById('authPassword').value;
   const msg = document.getElementById('authMessage');
 
-  const { data, error } = await supabaseClient.auth.signUp({
+  const { error } = await supabaseClient.auth.signUp({
     email: email,
     password: password
   });
 
   msg.textContent = error ? error.message : 'Account created! Email check karo.';
 });
+
 document.getElementById('loginBtn').addEventListener('click', async () => {
   const email = document.getElementById('authEmail').value;
   const password = document.getElementById('authPassword').value;
@@ -208,46 +209,44 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
     return;
   }
 
-  const user = data.user;
-
-  const { data: roleData, error: roleError } = await supabaseClient
-    .from('user_roles')
-    .select('role')
-    .eq('user_id', user.id)
-    .maybeSingle();
-
-  if (roleError || !roleData) {
-   msg.textContent = roleError ? roleError.message : 'User role row not found.';
-    return;
-  }
-
-  if (roleData.role === 'admin') {
-  document.getElementById('authBox').style.display = 'none';
-  document.querySelector('[data-tab="admin"]').style.display = 'inline-block';
-  } else {
-    document.getElementById('authBox').style.display = 'none'; 
-    document.querySelector('[data-tab="admin"]').style.display = 'none';
-  }
+  await loadUserRole(data.user.id);
 });
 
-(async () => {
-  const { data: { session } } = await supabaseClient.auth.getSession();
-
-  if (!session) return;
-
+async function loadUserRole(userId) {
   const { data: roleData, error } = await supabaseClient
     .from('user_roles')
     .select('role')
-    .eq('user_id', session.user.id)
+    .eq('user_id', userId)
     .maybeSingle();
 
-  if (error || !roleData) return;
+  if (error || !roleData) {
+    document.getElementById('authMessage').textContent =
+      error ? error.message : 'User role row not found.';
+    return;
+  }
 
   document.getElementById('authBox').style.display = 'none';
-
   document.querySelector('[data-tab="admin"]').style.display =
     roleData.role === 'admin' ? 'inline-block' : 'none';
-})();
+}
+
+const recoveryLink =
+  new URL(window.location.href).searchParams.has('code') ||
+  window.location.hash.includes('type=recovery') ||
+  window.location.hash.includes('access_token=');
+
+function showRecoveryBox() {
+  document.getElementById('authBox').style.display = 'block';
+  document.getElementById('resetBox').style.display = 'block';
+  document.getElementById('authMessage').textContent =
+    'Ab apna naya password banayein.';
+}
+
+supabaseClient.auth.onAuthStateChange((event) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    showRecoveryBox();
+  }
+});
 
 document.getElementById('forgotBtn').addEventListener('click', async () => {
   const email = document.getElementById('authEmail').value;
@@ -266,7 +265,8 @@ document.getElementById('forgotBtn').addEventListener('click', async () => {
     ? error.message
     : 'Password reset link aapke Gmail par bhej diya gaya hai.';
 });
-  document.getElementById('resetBtn').addEventListener('click', async () => {
+
+document.getElementById('resetBtn').addEventListener('click', async () => {
   const password = document.getElementById('newPassword').value;
   const confirm = document.getElementById('confirmPassword').value;
   const msg = document.getElementById('resetMessage');
@@ -293,25 +293,18 @@ document.getElementById('forgotBtn').addEventListener('click', async () => {
     document.getElementById('resetBox').style.display = 'none';
   }
 });
-  supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (event === 'PASSWORD_RECOVERY') {
-    document.getElementById('resetBox').style.display = 'block';
-    document.getElementById('authBox').style.display = 'block';
-    document.getElementById('authMessage').textContent =
-      'Ab apna naya password banayein.';
-  }
-});
-const url = new URL(window.location.href);
 
-if (
-  url.searchParams.has('code') ||
-  url.hash.includes('type=recovery') ||
-  url.hash.includes('access_token=')
-) {
-  document.getElementById('resetBox').style.display = 'block';
-  document.getElementById('authBox').style.display = 'block';
-  document.getElementById('authMessage').textContent =
-    'Ab apna naya password banayein.';
-}
+(async () => {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+
+  if (recoveryLink) {
+    showRecoveryBox();
+    return;
+  }
+
+  if (!session) return;
+
+  await loadUserRole(session.user.id);
+})();
 </script>
 </body></html
