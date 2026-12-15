@@ -297,7 +297,7 @@ document.getElementById('resetBtn').addEventListener('click', async () => {
 (async () => {
   const { data: { session } } = await supabaseClient.auth.getSession();
 
-  if (recoveryLink) {
+ if (recoveryMode || recoveryLink) {
     showRecoveryBox();
     return;
   }
