@@ -296,7 +296,22 @@ document.getElementById('resetBtn').addEventListener('click', async () => {
     document.getElementById('resetBox').style.display = 'none';
   }
 });
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  const { error } = await supabaseClient.auth.signOut();
 
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  document.getElementById('authBox').style.display = 'block';
+  document.getElementById('logoutBtn').style.display = 'none';
+  document.querySelector('[data-tab="admin"]').style.display = 'none';
+
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('resetBox').style.display = 'none';
+  alert('Logout successful!');
+});
 (async () => {
   const { data: { session } } = await supabaseClient.auth.getSession();
 
