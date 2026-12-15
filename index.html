@@ -226,9 +226,11 @@ async function loadUserRole(userId) {
     return;
   }
 
-  document.getElementById('authBox').style.display = 'none';
-  document.querySelector('[data-tab="admin"]').style.display =
-    roleData.role === 'admin' ? 'inline-block' : 'none';
+ document.getElementById('authBox').style.display = 'none';
+document.getElementById('logoutBtn').style.display = 'inline-block';
+
+document.querySelector('[data-tab="admin"]').style.display =
+  roleData.role === 'admin' ? 'inline-block' : 'none';
 }
 
 const recoveryLink =
