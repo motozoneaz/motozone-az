@@ -169,9 +169,51 @@ function showTab(id){
   document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));
   tabs.forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
   if(id==='admin')renderBookings();
+ if(id==='mybookings')renderMyBookings();
   window.scrollTo({top:0,behavior:'smooth'});
 }
+async function renderMyBookings() {
+  const box = document.getElementById('myBookingList');
+  box.textContent = 'Loading your bookings...';
 
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    box.textContent = 'Please login first.';
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from('bookings')
+    .select('*')
+    .eq('customer_id', user.id)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    box.textContent = 'Bookings load failed: ' + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    box.textContent = 'Abhi koi booking nahi hai.';
+    return;
+  }
+
+  box.innerHTML = data.map((b, i) => `
+    <div class="item">
+      <div>
+        <b>${i + 1}. ${escapeHtml(b.bike_name)}</b><br>
+        <span class="small">
+          Service: ${escapeHtml(b.service_type)}<br>
+          Date: ${escapeHtml(b.booking_date)}<br>
+          Problem: ${escapeHtml(b.problem_description)}<br>
+          Status: ${escapeHtml(b.booking_status)}
+        </span>
+      </div>
+    </div>
+  `).join('');
+}
 tabs.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 const form=document.getElementById('bookingForm');
 function getBookings(){try{return JSON.parse(localStorage.getItem('mza_demo_bookings')||'[]')}catch(e){return []}}
