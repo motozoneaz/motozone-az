@@ -280,7 +280,7 @@ function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;',
       bike_name: b.bike,
       service_type: b.service,
       booking_date: b.date || null,
-      problem_description: b.problem || null
+     problem_description: b.issue || null
     });
 
   if (error) {
