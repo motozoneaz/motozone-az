@@ -168,7 +168,41 @@ function showTab(id){
 tabs.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 const form=document.getElementById('bookingForm');
 function getBookings(){try{return JSON.parse(localStorage.getItem('mza_demo_bookings')||'[]')}catch(e){return []}}
-function renderBookings(){const list=getBookings();document.getElementById('bookingList').innerHTML=list.length?list.map((b,i)=>`<div class="item"><span><b>${i+1}. ${escapeHtml(b.name)}</b><br><span class="small">${escapeHtml(b.bike)} · ${escapeHtml(b.service)} · ${escapeHtml(b.date)}</span></span><span class="small">${escapeHtml(b.phone)}</span></div>`).join(''):'No bookings yet.'}
+ 
+async function renderBookings() {
+  const box = document.getElementById('bookingList');
+  box.textContent = 'Loading online bookings...';
+
+  const { data, error } = await supabaseClient
+    .from('bookings')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    box.textContent = 'Booking load failed: ' + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    box.textContent = 'No bookings yet.';
+    return;
+  }
+
+  box.innerHTML = data.map((b, i) => `
+    <div class="item">
+      <b>${i + 1}. ${escapeHtml(b.customer_name)}</b><br>
+      <span class="small">
+        Mobile: ${escapeHtml(b.customer_phone)}<br>
+        Bike: ${escapeHtml(b.bike_name)} · ${escapeHtml(b.bike_model)}<br>
+        Service: ${escapeHtml(b.service_type)}<br>
+        Date: ${escapeHtml(b.booking_date)}<br>
+        Problem: ${escapeHtml(b.problem_description)}<br>
+        Status: ${escapeHtml(b.booking_status)}
+      </span>
+    </div>
+  `).join('');
+}
+
 function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
  form.addEventListener('submit', async e => {
   e.preventDefault();
