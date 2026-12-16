@@ -217,7 +217,6 @@ async function renderMyBookings() {
 tabs.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 const form=document.getElementById('bookingForm');
 function getBookings(){try{return JSON.parse(localStorage.getItem('mza_demo_bookings')||'[]')}catch(e){return []}}
- 
 async function renderBookings() {
   const box = document.getElementById('bookingList');
   box.textContent = 'Loading online bookings...';
@@ -248,8 +247,31 @@ async function renderBookings() {
         Problem: ${escapeHtml(b.problem_description)}<br>
         Status: ${escapeHtml(b.booking_status)}
       </span>
+      <br><br>
+      <select onchange="updateBookingStatus('${b.id}', this.value)">
+        <option value="pending" ${b.booking_status === 'pending' ? 'selected' : ''}>Pending</option>
+        <option value="accepted" ${b.booking_status === 'accepted' ? 'selected' : ''}>Accepted</option>
+        <option value="rejected" ${b.booking_status === 'rejected' ? 'selected' : ''}>Rejected</option>
+        <option value="in_progress" ${b.booking_status === 'in_progress' ? 'selected' : ''}>In Progress</option>
+        <option value="completed" ${b.booking_status === 'completed' ? 'selected' : ''}>Completed</option>
+      </select>
     </div>
   `).join('');
+}
+
+async function updateBookingStatus(bookingId, newStatus) {
+  const { error } = await supabaseClient
+    .from('bookings')
+    .update({ booking_status: newStatus })
+    .eq('id', bookingId);
+
+  if (error) {
+    alert('Status update failed: ' + error.message);
+    return;
+  }
+
+  alert('Booking status updated!');
+  renderBookings();
 }
 
 function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
