@@ -267,6 +267,80 @@ async function renderMyBookings() {
     </div>
   `).join('');
 }
+ async function renderMySupportMessages() {
+  const box = document.getElementById('mySupportList');
+  box.textContent = 'Loading messages...';
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    box.textContent = 'Please login first.';
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from('support_messages')
+    .select('*')
+    .eq('customer_id', user.id)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    box.textContent = 'Messages load failed: ' + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    box.textContent = 'Abhi koi support message nahi hai.';
+    return;
+  }
+
+  box.innerHTML = data.map((m, i) => `
+    <div class="item">
+      <b>Message ${i + 1}</b><br>
+      ${escapeHtml(m.message)}<br>
+      <b>Status:</b> ${escapeHtml(m.status)}<br>
+      <b>Admin Reply:</b> ${escapeHtml(m.admin_reply || 'Abhi reply nahi aaya.')}
+    </div>
+  `).join('');
+}
+
+document.getElementById('sendSupportBtn').addEventListener('click', async () => {
+  const input = document.getElementById('supportMessage');
+  const result = document.getElementById('supportResult');
+  const message = input.value.trim();
+
+  if (!message) {
+    result.textContent = 'Pehle apna message likhiye.';
+    return;
+  }
+
+  result.textContent = 'Message sending...';
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    result.textContent = 'Please login first.';
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('support_messages')
+    .insert({
+      customer_id: user.id,
+      message: message
+    });
+
+  if (error) {
+    result.textContent = 'Message failed: ' + error.message;
+    return;
+  }
+
+  input.value = '';
+  result.textContent = 'Message successfully sent!';
+  renderMySupportMessages();
+});
 tabs.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 const form=document.getElementById('bookingForm');
 function getBookings(){try{return JSON.parse(localStorage.getItem('mza_demo_bookings')||'[]')}catch(e){return []}}
