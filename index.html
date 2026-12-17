@@ -223,6 +223,7 @@ function showTab(id){
   tabs.forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
   if(id==='admin')renderBookings();
  if(id==='mybookings')renderMyBookings();
+ if(id==='support')renderMySupportMessages();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 async function renderMyBookings() {
