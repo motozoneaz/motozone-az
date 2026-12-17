@@ -241,6 +241,8 @@ async function renderBookings() {
       <b>${i + 1}. ${escapeHtml(b.customer_name)}</b><br>
       <span class="small">
         Mobile: ${escapeHtml(b.customer_phone)}<br>
+        Booking ID: ${escapeHtml(b.id)}<br>
+        Location: ${escapeHtml(b.location)}<br>
         Bike: ${escapeHtml(b.bike_name)} · ${escapeHtml(b.bike_model)}<br>
         Service: ${escapeHtml(b.service_type)}<br>
         Date: ${escapeHtml(b.booking_date)}<br>
