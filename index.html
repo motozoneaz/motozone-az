@@ -335,7 +335,7 @@ async function updateBookingStatus(bookingId, newStatus) {
   alert('Booking status updated!');
   renderBookings();
 }
-async function deleteBooking(bookingId) {
+window.deleteBooking = async function(bookingId) {
   const confirmDelete = confirm('Kya aap ye booking delete karna chahte hain?');
 
   if (!confirmDelete) return;
