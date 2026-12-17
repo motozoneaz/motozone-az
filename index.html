@@ -251,7 +251,18 @@ async function renderBookings() {
     box.textContent = 'Booking load failed: ' + error.message;
     return;
   }
+  const bookings = data || [];
 
+  document.getElementById('totalBookings').textContent = bookings.length;
+
+  document.getElementById('pendingBookings').textContent =
+    bookings.filter(b => b.booking_status === 'pending').length;
+
+  document.getElementById('acceptedBookings').textContent =
+    bookings.filter(b => b.booking_status === 'accepted').length;
+
+  document.getElementById('completedBookings').textContent =
+    bookings.filter(b => b.booking_status === 'completed').length;
   if (!data || data.length === 0) {
     box.textContent = 'No bookings yet.';
     return;
