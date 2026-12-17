@@ -165,6 +165,15 @@ main{padding:8px 0 40px}.hero{background:linear-gradient(120deg,#243544,#17232e)
     <h3>Completed</h3>
     <h2 id="completedBookings">0</h2>
   </div>
+  <div class="card">
+  <h3>Rejected</h3>
+  <h2 id="rejectedBookings">0</h2>
+</div>
+
+<div class="card">
+  <h3>In Progress</h3>
+  <h2 id="inProgressBookings">0</h2>
+</div>
 </div>
  <div class="card"><h3>Online Customer Bookings</h3><div id="bookingList" class="muted">No bookings yet.</div><button class="btn secondary" id="clearBookings">Clear demo bookings</button></div>
 </section>
@@ -263,6 +272,11 @@ async function renderBookings() {
 
   document.getElementById('completedBookings').textContent =
     bookings.filter(b => b.booking_status === 'completed').length;
+ document.getElementById('rejectedBookings').textContent =
+  bookings.filter(b => b.booking_status === 'rejected').length;
+
+document.getElementById('inProgressBookings').textContent =
+  bookings.filter(b => b.booking_status === 'in_progress').length;
   if (!data || data.length === 0) {
     box.textContent = 'No bookings yet.';
     return;
