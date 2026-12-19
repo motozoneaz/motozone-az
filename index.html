@@ -199,6 +199,14 @@ main{padding:8px 0 40px}.hero{background:linear-gradient(120deg,#243544,#17232e)
 </div>
 </div>
  <div class="card"><h3>Online Customer Bookings</h3><div id="bookingList" class="muted">No bookings yet.</div><button class="btn secondary" id="clearBookings">Clear demo bookings</button></div>
+
+<div class="card">
+  <h3>Customer Support Messages</h3>
+  <div id="adminSupportList" class="muted">
+    No customer messages yet.
+  </div>
+</div>
+
 </section>
 </main>
 <footer><div class="wrap">© MOTOZONE AZ · Bike Care & Service · Demo PWA</div></footer>
@@ -221,7 +229,8 @@ function showTab(id){
 
   document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));
   tabs.forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
-  if(id==='admin')renderBookings();
+ if(id==='admin')renderBookings();
+ if(id==='admin')renderAdminSupport();
  if(id==='mybookings')renderMyBookings();
  if(id==='support')renderMySupportMessages();
   window.scrollTo({top:0,behavior:'smooth'});
@@ -450,6 +459,48 @@ async function renderAdminSupport() {
     </div>
   `).join('');
 }
+
+window.replySupport = async function(messageId) {
+  const input = document.getElementById('reply_' + messageId);
+  const reply = input.value.trim();
+
+  if (!reply) {
+    alert('Please write a reply first.');
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('support_messages')
+    .update({
+      admin_reply: reply,
+      status: 'replied',
+      replied_at: new Date().toISOString()
+    })
+    .eq('id', messageId);
+
+  if (error) {
+    alert('Reply failed: ' + error.message);
+    return;
+  }
+
+  alert('Reply successfully sent!');
+  renderAdminSupport();
+};
+
+window.closeSupport = async function(messageId) {
+  const { error } = await supabaseClient
+    .from('support_messages')
+    .update({ status: 'closed' })
+    .eq('id', messageId);
+
+  if (error) {
+    alert('Close failed: ' + error.message);
+    return;
+  }
+
+  alert('Support message closed!');
+  renderAdminSupport();
+};
 
 async function updateBookingStatus(bookingId, newStatus) {
   const { error } = await supabaseClient
