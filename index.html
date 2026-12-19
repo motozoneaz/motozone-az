@@ -356,7 +356,16 @@ document.querySelector('#mechanicregister .btn').addEventListener('click', async
   const completed = document.getElementById('mechanicCourse').value === 'true';
   const experience = Number(document.getElementById('mechanicExperience').value || 0);
   const skills = document.getElementById('mechanicSkills').value.trim();
+const warningExperience = document.getElementById('warningExperience').value;
+const warningLevel = document.getElementById('warningLevel').value;
+const engineExperience = document.getElementById('engineExperience').value;
+const engineLevel = document.getElementById('engineLevel').value;
 
+const expertise = [...document.querySelectorAll('input[name="expertise"]:checked')]
+  .map(item => item.value)
+  .join(', ');
+
+const photoFile = document.getElementById('mechanicPhoto').files[0];
   if (!name || !/^[0-9]{10}$/.test(phone) || !email || !address ||
       !city || !state || !/^[0-9]{6}$/.test(pin) || !category) {
     alert('Please fill all required details correctly.');
