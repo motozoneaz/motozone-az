@@ -381,6 +381,38 @@ const photoFile = document.getElementById('mechanicPhoto').files[0];
     alert('Enter valid experience in years.');
     return;
   }
+  if (!photoFile) {
+    alert('Please select your profile photo.');
+    return;
+  }
+
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(photoFile.type) ||
+      photoFile.size > 2 * 1024 * 1024) {
+    alert('Photo JPG, PNG ya WEBP format mein aur 2 MB se chhoti honi chahiye.');
+    return;
+  }
+
+  if (warningExperience === 'yes' && !warningLevel) {
+    alert('Please select Warning knowledge level.');
+    return;
+  }
+
+  if (engineExperience === 'yes' && !engineLevel) {
+    alert('Please select Engine experience level.');
+    return;
+  }
+
+  const photoPath = user.id + '/' + Date.now() + '-' +
+    photoFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+
+  const { error: photoError } = await supabaseClient.storage
+    .from('mechanic-photos')
+    .upload(photoPath, photoFile);
+
+  if (photoError) {
+    alert('Photo upload failed: ' + photoError.message);
+    return;
+  }
 
   const { error } = await supabaseClient.from('mechanics').insert({
     user_id: user.id,
@@ -398,6 +430,12 @@ const photoFile = document.getElementById('mechanicPhoto').files[0];
     course_completed: completed,
     experience_years: experience,
     skills: skills,
+    warning_experience: warningExperience,
+    warning_level: warningExperience === 'yes' ? warningLevel : null,
+    engine_experience: engineExperience,
+    engine_level: engineExperience === 'yes' ? engineLevel : null,
+    special_expertise: expertise,
+    profile_photo_url: photoPath,
     application_status: 'pending',
     profile_verification: 'not_verified'
   });
@@ -409,7 +447,6 @@ const photoFile = document.getElementById('mechanicPhoto').files[0];
 
   alert('Registration submitted! Admin verification is pending.');
 });
-
 function showTab(id){
   const authBox = document.getElementById('authBox');
   const adminTab = document.querySelector('[data-tab="admin"]');
