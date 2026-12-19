@@ -285,6 +285,85 @@ main{padding:8px 0 40px}.hero{background:linear-gradient(120deg,#243544,#17232e)
 <script>
 const tabs=[...document.querySelectorAll('[data-tab]')];
 
+document.getElementById('mechanicCategory').addEventListener('change', function() {
+  const category = this.value;
+  const qualification = document.getElementById('mechanicQualification');
+
+  if (category === 'general') {
+    qualification.placeholder = 'No qualification / Other qualification';
+  } else {
+    qualification.placeholder = 'ITI / Diploma / Other qualification';
+  }
+});
+
+document.querySelector('#mechanicregister .btn').addEventListener('click', async function() {
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    alert('Please login with Gmail first.');
+    return;
+  }
+
+  const name = document.getElementById('mechanicName').value.trim();
+  const phone = document.getElementById('mechanicPhone').value.trim();
+  const email = document.getElementById('mechanicEmail').value.trim();
+  const address = document.getElementById('mechanicAddress').value.trim();
+  const city = document.getElementById('mechanicCity').value.trim();
+  const district = document.getElementById('mechanicDistrict').value.trim();
+  const state = document.getElementById('mechanicState').value.trim();
+  const pin = document.getElementById('mechanicPin').value.trim();
+  const category = document.getElementById('mechanicCategory').value;
+  const qualification = document.getElementById('mechanicQualification').value.trim();
+  const institute = document.getElementById('mechanicInstitute').value.trim();
+  const completed = document.getElementById('mechanicCourse').value === 'true';
+  const experience = Number(document.getElementById('mechanicExperience').value || 0);
+  const skills = document.getElementById('mechanicSkills').value.trim();
+
+  if (!name || !/^[0-9]{10}$/.test(phone) || !email || !address ||
+      !city || !state || !/^[0-9]{6}$/.test(pin) || !category) {
+    alert('Please fill all required details correctly.');
+    return;
+  }
+
+  if (email.toLowerCase() !== user.email.toLowerCase()) {
+    alert('Please enter your logged-in Gmail address.');
+    return;
+  }
+
+  if (!Number.isInteger(experience) || experience < 0) {
+    alert('Enter valid experience in years.');
+    return;
+  }
+
+  const { error } = await supabaseClient.from('mechanics').insert({
+    user_id: user.id,
+    full_name: name,
+    phone: phone,
+    mobile: phone,
+    address: address,
+    city: city,
+    district: district,
+    state: state,
+    pin_code: pin,
+    category: category,
+    qualification: qualification,
+    institute_name: institute,
+    course_completed: completed,
+    experience_years: experience,
+    skills: skills,
+    application_status: 'pending',
+    profile_verification: 'not_verified'
+  });
+
+  if (error) {
+    alert('Registration failed: ' + error.message);
+    return;
+  }
+
+  alert('Registration submitted! Admin verification is pending.');
+});
+
 function showTab(id){
   const authBox = document.getElementById('authBox');
   const adminTab = document.querySelector('[data-tab="admin"]');
