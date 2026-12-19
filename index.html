@@ -419,6 +419,38 @@ Delete Booking</button>
   `).join('');
 }
 
+async function renderAdminSupport() {
+  const box = document.getElementById('adminSupportList');
+  box.textContent = 'Loading customer messages...';
+
+  const { data, error } = await supabaseClient
+    .from('support_messages')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    box.textContent = 'Support load failed: ' + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    box.textContent = 'No customer messages yet.';
+    return;
+  }
+
+  box.innerHTML = data.map((m, i) => `
+    <div class="item">
+      <b>Message ${i + 1}</b><br>
+      ${escapeHtml(m.message)}<br>
+      <b>Status:</b> ${escapeHtml(m.status)}<br>
+      <b>Reply:</b> ${escapeHtml(m.admin_reply || 'No reply yet.')}<br><br>
+      <textarea id="reply_${m.id}" placeholder="Write your reply..." rows="3"></textarea><br>
+      <button onclick="replySupport('${m.id}')">Send Reply</button>
+      <button onclick="closeSupport('${m.id}')">Close</button>
+    </div>
+  `).join('');
+}
+
 async function updateBookingStatus(bookingId, newStatus) {
   const { error } = await supabaseClient
     .from('bookings')
