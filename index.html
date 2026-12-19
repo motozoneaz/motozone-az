@@ -160,6 +160,77 @@ main{padding:8px 0 40px}.hero{background:linear-gradient(120deg,#243544,#17232e)
  </div>
  <div class="notice">Safety first: these are general checks, not a substitute for a trained mechanic. Never work near a running engine, hot exhaust, moving chain or unsupported motorcycle.</div>
 </section>
+ 
+<section id="mechanicregister" class="section">
+  <h2>MOTOZONE AZ – Mechanic Registration</h2>
+  <p class="muted">Register as a Qualified or General Mechanic. Admin verification is compulsory.</p>
+
+  <div class="card">
+    <h3>Personal Details</h3>
+
+    <label>Full Name</label>
+    <input id="mechanicName" placeholder="Enter full name" required>
+
+    <label>Mobile Number</label>
+    <input id="mechanicPhone" type="tel" maxlength="10" placeholder="10 digit mobile number" required>
+
+    <label>Gmail Address</label>
+    <input id="mechanicEmail" type="email" placeholder="Your registered Gmail" required>
+
+    <label>House / Street Address</label>
+    <input id="mechanicAddress" placeholder="Enter full address" required>
+
+    <label>City</label>
+    <input id="mechanicCity" placeholder="City" required>
+
+    <label>District</label>
+    <input id="mechanicDistrict" placeholder="District">
+
+    <label>State</label>
+    <input id="mechanicState" placeholder="State" required>
+
+    <label>PIN Code</label>
+    <input id="mechanicPin" type="text" maxlength="6" inputmode="numeric" placeholder="6 digit PIN code" required>
+  </div>
+
+  <div class="card">
+    <h3>Mechanic Category</h3>
+    <select id="mechanicCategory" required>
+      <option value="">Select Category</option>
+      <option value="qualified">Qualified Mechanic – ITI / Diploma</option>
+      <option value="general">General Mechanic – Practical Skills</option>
+    </select>
+
+    <label>Qualification</label>
+    <input id="mechanicQualification" placeholder="ITI / Diploma / Other / No Qualification">
+
+    <label>Institute Name</label>
+    <input id="mechanicInstitute" placeholder="Institute name">
+
+    <label>Course Completed?</label>
+    <select id="mechanicCourse">
+      <option value="true">Yes – Completed</option>
+      <option value="false">No – Incomplete / Not Studied</option>
+    </select>
+
+    <label>Experience (Years)</label>
+    <input id="mechanicExperience" type="number" min="0" placeholder="Enter experience">
+
+    <label>Bike Brands You Can Repair</label>
+    <input id="mechanicSkills" placeholder="Honda, Hero, TVS, Bajaj, Royal Enfield etc.">
+  </div>
+
+  <div class="card">
+    <h3>Admin Verification</h3>
+    <p>Application Status: Pending</p>
+    <p>Profile Verification: Not Verified</p>
+    <p class="muted">Your profile will appear publicly only after Admin approval and verification.</p>
+    <button class="btn" type="button" onclick="alert('Registration submission will be connected in the next step.')">
+      Submit Registration
+    </button>
+  </div>
+</section>
+
 <section id="mechanics" class="section">
  <h2>Find a Mechanic – India</h2><p class="muted">Mechanic directory is prepared for all-India listings. These are sample profiles, not real or verified contacts.</p>
  <div class="grid">
