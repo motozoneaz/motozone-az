@@ -343,7 +343,55 @@ main{padding:8px 0 40px}.hero{background:linear-gradient(120deg,#243544,#17232e)
 <footer><div class="wrap">© MOTOZONE AZ · Bike Care & Service · Demo PWA</div></footer>
 <script>
 const tabs=[...document.querySelectorAll('[data-tab]')];
+const mechanicPhotoInput = document.getElementById('mechanicPhoto');
+const cropBox = document.getElementById('photoCropBox');
+const cropCanvas = document.getElementById('photoCropCanvas');
+const cropCtx = cropCanvas.getContext('2d');
 
+let cropImage = new Image();
+
+function drawMechanicCrop() {
+  if (!cropImage.src) return;
+
+  const zoom = Number(document.getElementById('photoZoom').value);
+  const moveX = Number(document.getElementById('photoMoveX').value);
+  const moveY = Number(document.getElementById('photoMoveY').value);
+
+  const size = Math.max(cropImage.width, cropImage.height);
+  const scale = 300 / size * zoom;
+
+  const width = cropImage.width * scale;
+  const height = cropImage.height * scale;
+
+  cropCtx.clearRect(0, 0, 300, 300);
+  cropCtx.drawImage(
+    cropImage,
+    (300 - width) / 2 + moveX,
+    (300 - height) / 2 + moveY,
+    width,
+    height
+  );
+}
+
+mechanicPhotoInput.addEventListener('change', function() {
+  const file = this.files[0];
+  if (!file) return;
+
+  cropImage = new Image();
+  cropImage.onload = function() {
+    cropBox.style.display = 'block';
+    document.getElementById('photoZoom').value = 1;
+    document.getElementById('photoMoveX').value = 0;
+    document.getElementById('photoMoveY').value = 0;
+    drawMechanicCrop();
+  };
+
+  cropImage.src = URL.createObjectURL(file);
+});
+
+['photoZoom', 'photoMoveX', 'photoMoveY'].forEach(id => {
+  document.getElementById(id).addEventListener('input', drawMechanicCrop);
+});
 document.getElementById('mechanicCategory').addEventListener('change', function() {
   const category = this.value;
   const qualification = document.getElementById('mechanicQualification');
