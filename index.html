@@ -393,11 +393,11 @@ const photoFile = document.getElementById('mechanicPhoto').files[0];
     return;
   }
 
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(photoFile.type) ||
-      photoFile.size > 2 * 1024 * 1024) {
-    alert('Photo JPG, PNG ya WEBP format mein aur 2 MB se chhoti honi chahiye.');
-    return;
-  }
+ if (!['image/jpeg', 'image/png', 'image/webp'].includes(photoFile.type) ||
+    photoFile.size > 5 * 1024 * 1024) {
+  alert('Photo JPG, PNG ya WEBP format mein aur 5 MB se chhoti honi chahiye.');
+  return;
+}
 
   if (warningExperience === 'yes' && !warningLevel) {
     alert('Please select Warning knowledge level.');
