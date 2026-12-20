@@ -539,7 +539,13 @@ const croppedPhotoFile = new File(
     return;
   }
 
-  alert('Registration submitted! Admin verification is pending.');
+ alert('Registration submitted! MOTOZONE AZ Verification is pending.');
+} catch (err) {
+  alert('Registration failed: ' + (err?.message || err));
+} finally {
+  submitBtn.disabled = false;
+  submitBtn.textContent = 'Submit Registration';
+}
 });
 function showTab(id){
   const authBox = document.getElementById('authBox');
