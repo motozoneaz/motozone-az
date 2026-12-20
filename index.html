@@ -176,8 +176,23 @@ main{padding:8px 0 40px}.hero{background:linear-gradient(120deg,#243544,#17232e)
   id="mechanicPhoto"
   type="file"
   accept="image/*"
-  required
->
+  required>
+ <div id="photoCropBox" class="card" style="display:none;">
+  <h3>Crop Profile Photo (1:1)</h3>
+  <canvas id="photoCropCanvas" width="300" height="300"
+    style="width:100%;max-width:300px;aspect-ratio:1/1;border:2px solid orange;border-radius:8px;">
+  </canvas>
+
+  <label>Zoom In / Out</label>
+  <input id="photoZoom" type="range" min="1" max="3" step="0.1" value="1">
+
+  <label>Move Left / Right</label>
+  <input id="photoMoveX" type="range" min="-100" max="100" value="0">
+
+  <label>Move Up / Down</label>
+  <input id="photoMoveY" type="range" min="-100" max="100" value="0">
+</div>
+
     <label>Mobile Number</label>
     <input id="mechanicPhone" type="tel" maxlength="10" placeholder="10 digit mobile number" required>
 
