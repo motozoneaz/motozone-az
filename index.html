@@ -471,7 +471,25 @@ const photoFile = document.getElementById('mechanicPhoto').files[0];
     alert('Please select Engine experience level.');
     return;
   }
+const croppedPhotoBlob = await new Promise(resolve => {
+  cropCanvas.toBlob(resolve, 'image/jpeg', 0.9);
+});
 
+if (!croppedPhotoBlob) {
+  alert('Photo crop failed. Please select photo again.');
+  return;
+}
+
+if (croppedPhotoBlob.size > 5 * 1024 * 1024) {
+  alert('Cropped photo 5 MB se badi hai.');
+  return;
+}
+
+const croppedPhotoFile = new File(
+  [croppedPhotoBlob],
+  'mechanic-profile.jpg',
+  { type: 'image/jpeg' }
+);
   const photoPath = user.id + '/' + Date.now() + '-' +
     photoFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
 
