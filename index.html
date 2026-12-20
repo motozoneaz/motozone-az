@@ -403,7 +403,15 @@ document.getElementById('mechanicCategory').addEventListener('change', function(
   }
 });
 
-document.querySelector('#mechanicregister .btn').addEventListener('click', async function() {
+getElementById('submitMechanicBtn').addEventListener('click', async function() {
+  const submitBtn = this;
+
+  if (submitBtn.disabled) return;
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Submitting...';
+
+  try {
   const { data: { user }, error: userError } =
     await supabaseClient.auth.getUser();
 
