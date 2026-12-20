@@ -490,12 +490,11 @@ const croppedPhotoFile = new File(
   'mechanic-profile.jpg',
   { type: 'image/jpeg' }
 );
-  const photoPath = user.id + '/' + Date.now() + '-' +
-    photoFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+ const photoPath = user.id + '/' + Date.now() + '-mechanic-profile.jpg';
 
   const { error: photoError } = await supabaseClient.storage
     .from('mechanic-photos')
-    .upload(photoPath, photoFile);
+    .upload(photoPath, croppedPhotoFile);
 
   if (photoError) {
     alert('Photo upload failed: ' + photoError.message);
