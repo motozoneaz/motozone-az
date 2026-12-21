@@ -1082,6 +1082,60 @@ async function renderMechanicProfile() {
 
   profileDetails.appendChild(details);
 }
+  async function renderAdminMechanics() {
+  const requestsBox = document.getElementById('adminMechanicRequests');
+  const verifiedBox = document.getElementById('verifiedMechanicList');
+
+  const { data, error } = await supabaseClient
+    .from('mechanics')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    requestsBox.textContent = error.message;
+    verifiedBox.textContent = error.message;
+    return;
+  }
+
+  requestsBox.replaceChildren();
+  verifiedBox.replaceChildren();
+
+  const requests = data.filter(m =>
+    m.application_status !== 'accepted' ||
+    m.profile_verification !== 'verified'
+  );
+
+  const verified = data.filter(m =>
+    m.application_status === 'accepted' &&
+    m.profile_verification === 'verified'
+  );
+
+  requestsBox.textContent = requests.length
+    ? ''
+    : 'No mechanic applications found.';
+
+  verifiedBox.textContent = verified.length
+    ? ''
+    : 'No verified mechanics yet.';
+
+  requests.forEach(m => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.textContent =
+      `${m.full_name || ''} | ${m.category || ''} | ${m.city || ''} | ${m.application_status || 'pending'}`;
+    requestsBox.appendChild(card);
+  });
+
+  verified.forEach(m => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const mechanicId = 'MZA-MEC-' +
+      m.id.replaceAll('-', '').slice(0, 10).toUpperCase();
+    card.textContent =
+      `${m.full_name || ''} | ${mechanicId} | ${m.category || ''} | ${m.city || ''}`;
+    verifiedBox.appendChild(card);
+  });
+}
 const recoveryLink =
   new URL(window.location.href).searchParams.has('code') ||
   window.location.hash.includes('type=recovery') ||
