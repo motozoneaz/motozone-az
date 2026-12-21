@@ -1090,9 +1090,13 @@ async function renderMechanicProfile() {
 
   profileDetails.appendChild(details);
 }
-  async function renderAdminMechanics() {
+
+async function renderAdminMechanics() {
   const requestsBox = document.getElementById('adminMechanicRequests');
   const verifiedBox = document.getElementById('verifiedMechanicList');
+
+  requestsBox.textContent = 'Loading applications...';
+  verifiedBox.textContent = 'Loading verified mechanics...';
 
   const { data, error } = await supabaseClient
     .from('mechanics')
@@ -1118,32 +1122,161 @@ async function renderMechanicProfile() {
     m.profile_verification === 'verified'
   );
 
-  requestsBox.textContent = requests.length
-    ? ''
-    : 'No mechanic applications found.';
-
-  verifiedBox.textContent = verified.length
-    ? ''
-    : 'No verified mechanics yet.';
-
-  requests.forEach(m => {
+  async function makeCard(m, isVerified) {
     const card = document.createElement('div');
     card.className = 'card';
-    card.textContent =
-      `${m.full_name || ''} | ${m.category || ''} | ${m.city || ''} | ${m.application_status || 'pending'}`;
-    requestsBox.appendChild(card);
-  });
 
-  verified.forEach(m => {
-    const card = document.createElement('div');
-    card.className = 'card';
     const mechanicId = 'MZA-MEC-' +
       m.id.replaceAll('-', '').slice(0, 10).toUpperCase();
-    card.textContent =
-      `${m.full_name || ''} | ${mechanicId} | ${m.category || ''} | ${m.city || ''}`;
-    verifiedBox.appendChild(card);
-  });
+
+    if (m.profile_photo_url) {
+      const { data: photoData } = await supabaseClient.storage
+        .from('mechanic-photos')
+        .createSignedUrl(m.profile_photo_url, 3600);
+
+      if (photoData?.signedUrl) {
+        const img = document.createElement('img');
+        img.src = photoData.signedUrl;
+        img.alt = 'Mechanic Photo';
+        img.style.cssText =
+          'width:120px;height:120px;object-fit:cover;border-radius:12px;';
+        card.appendChild(img);
+      }
+    }
+
+    const heading = document.createElement('h3');
+    heading.textContent = m.full_name || 'Mechanic';
+    card.appendChild(heading);
+
+    const details = [
+      ['Mechanic ID', mechanicId],
+      ['Mobile', m.phone],
+      ['Address', m.address],
+      ['City', m.city],
+      ['District', m.district],
+      ['State', m.state],
+      ['PIN Code', m.pin_code],
+      ['Category', m.category],
+      ['Qualification', m.qualification],
+      ['Institute', m.institute_name],
+      ['Course Completed', m.course_completed ? 'Yes' : 'No'],
+      ['Experience', m.experience_years],
+      ['Skills', m.skills],
+      ['Warning Experience', m.warning_experience],
+      ['Warning Level', m.warning_level],
+      ['Engine Experience', m.engine_experience],
+      ['Engine Level', m.engine_level],
+      ['Special Expertise', m.special_expertise],
+      ['Application Status', m.application_status],
+      ['Profile Verification', m.profile_verification],
+      ['Admin Notes', m.admin_notes]
+    ];
+
+    details.forEach(([label, value]) => {
+      const p = document.createElement('p');
+      p.textContent = label + ': ' + (value ?? 'Not provided');
+      card.appendChild(p);
+    });
+
+    if (!isVerified) {
+      const statusLabel = document.createElement('label');
+      statusLabel.textContent = 'Application Status';
+      const status = document.createElement('select');
+
+      [
+        ['pending', 'Pending'],
+        ['in_progress', 'In Progress'],
+        ['accepted', 'Accepted'],
+        ['rejected', 'Rejected']
+      ].forEach(([value, label]) => {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = label;
+        status.appendChild(option);
+      });
+
+      status.value = m.application_status || 'pending';
+      statusLabel.appendChild(status);
+      card.appendChild(statusLabel);
+
+      const verifyLabel = document.createElement('label');
+      verifyLabel.textContent = 'Profile Verification';
+      const verification = document.createElement('select');
+
+      [
+        ['not_verified', 'Not Verified'],
+        ['verified', 'Verified']
+      ].forEach(([value, label]) => {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = label;
+        verification.appendChild(option);
+      });
+
+      verification.value = m.profile_verification || 'not_verified';
+      verifyLabel.appendChild(verification);
+      card.appendChild(verifyLabel);
+
+      const notes = document.createElement('textarea');
+      notes.placeholder = 'Admin Notes';
+      notes.value = m.admin_notes || '';
+      card.appendChild(notes);
+
+      const save = document.createElement('button');
+      save.className = 'btn';
+      save.textContent = 'Save Verification';
+
+      save.addEventListener('click', async () => {
+        save.disabled = true;
+        save.textContent = 'Saving...';
+
+        const { error } = await supabaseClient
+          .from('mechanics')
+          .update({
+            application_status: status.value,
+            profile_verification: verification.value,
+            admin_notes: notes.value
+          })
+          .eq('id', m.id);
+
+        if (error) {
+          alert('Update failed: ' + error.message);
+          save.disabled = false;
+          save.textContent = 'Save Verification';
+          return;
+        }
+
+        alert('Mechanic profile updated!');
+        await renderAdminMechanics();
+      });
+
+      card.appendChild(save);
+    } else {
+      const badge = document.createElement('p');
+      badge.textContent = 'VERIFIED MOTOZONE AZ MECHANIC';
+      card.appendChild(badge);
+    }
+
+    return card;
+  }
+
+  if (requests.length === 0) {
+    requestsBox.textContent = 'No mechanic applications found.';
+  } else {
+    for (const m of requests) {
+      requestsBox.appendChild(await makeCard(m, false));
+    }
+  }
+
+  if (verified.length === 0) {
+    verifiedBox.textContent = 'No verified mechanics yet.';
+  } else {
+    for (const m of verified) {
+      verifiedBox.appendChild(await makeCard(m, true));
+    }
+  }
 }
+
 const recoveryLink =
   new URL(window.location.href).searchParams.has('code') ||
   window.location.hash.includes('type=recovery') ||
