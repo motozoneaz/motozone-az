@@ -595,6 +595,13 @@ function showTab(id){
   }
 
   if(id === 'admin' && (!adminTab || adminTab.style.display === 'none')){
+   if(
+  (id === 'adminrequests' || id === 'adminverified') &&
+  (!adminTab || adminTab.style.display === 'none')
+){
+  alert('Admin access only.');
+  return;
+}
     alert('Admin access only.');
     return;
   }
