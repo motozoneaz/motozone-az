@@ -988,7 +988,7 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
   await loadUserRole(data.user.id);
 });
 
-async function loadUserRole(userId) {
+  async function loadUserRole(userId) {
   const { data: roleData, error } = await supabaseClient
     .from('user_roles')
     .select('role')
@@ -1001,11 +1001,19 @@ async function loadUserRole(userId) {
     return;
   }
 
- document.getElementById('authBox').style.display = 'none';
-document.getElementById('logoutBtn').style.display = 'inline-block';
+  const isAdmin = roleData.role === 'admin';
 
-document.querySelector('[data-tab="admin"]').style.display =
-  roleData.role === 'admin' ? 'inline-block' : 'none';
+  document.getElementById('authBox').style.display = 'none';
+  document.getElementById('logoutBtn').style.display = 'inline-block';
+
+  document.querySelector('[data-tab="admin"]').style.display =
+    isAdmin ? 'inline-block' : 'none';
+
+  document.querySelector('[data-tab="mechanics"]').style.display =
+    isAdmin ? 'none' : 'inline-block';
+
+  document.querySelector('[data-tab="mechanicregister"]').style.display =
+    isAdmin ? 'none' : 'inline-block';
 }
 async function renderMechanicProfile() {
   const { data: { user } } = await supabaseClient.auth.getUser();
