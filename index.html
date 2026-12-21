@@ -573,6 +573,7 @@ function showTab(id){
   }
 
   if(id === 'admin' && (!adminTab || adminTab.style.display === 'none')){
+   await renderMechanicProfile();
     alert('Admin access only.');
     return;
   }
