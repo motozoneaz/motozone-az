@@ -156,44 +156,71 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-s
     <p>Bike servicing par special offer.</p>
   </div>
 </section>
+
 <section id="home" class="section active">
- <div class="hero"><h2>Ride safe. Maintain smart.</h2><p>Your bike service companion. Book a workshop visit or learn simple checks for common bike problems.</p><button class="btn" onclick="showTab('booking')">Book a Service</button> <button class="btn secondary" onclick="showTab('prices')">View Service Prices</button></div>
- <div class="grid">
-  <article class="card"><div class="icon">🛠️</div><h3>Service Booking</h3><p>Send a service request with bike details, preferred date and issue.</p></article>
-  <article class="card"><div class="icon">₹</div><h3>Transparent Cost</h3><p>See sample labour estimates. Final price depends on bike model and parts.</p></article>
-  <article class="card"><div class="icon">📘</div><h3>DIY Bike Help</h3><p>Understand common faults and safe basic checks before visiting a mechanic.</p></article>
-  <article class="card"><div class="icon">👨‍🔧</div><h3>Mechanic Directory</h3><p>Explore mechanics. Listings shown here are demo entries until verified.</p></article>
+
+ <div class="hero" style="background:linear-gradient(135deg,#080d14,#173653,#101923);border:1px solid #ff8a00;border-radius:22px;padding:25px 20px;position:relative;overflow:hidden;">
+
+  <div style="color:#ff9d00;font-size:12px;font-weight:900;letter-spacing:2px;margin-bottom:12px;">MOTOZONE AZ • PREMIUM BIKE CARE</div>
+
+  <h2 style="font-size:30px;line-height:1.2;margin:0 0 12px;color:white;">
+   Your Ride.<br><span style="color:#ff8a00;">Our Responsibility.</span>
+  </h2>
+
+  <p style="color:#c3d0df;line-height:1.7;margin-bottom:20px;">Professional bike service, trusted mechanics and complete bike care – all in one place.</p>
+
+  <button class="btn" onclick="showTab('booking')">🛠️ Book a Service</button>
+  <button class="btn secondary" onclick="showTab('prices')" style="margin-top:8px;">View Service Prices</button>
+
+  <div style="margin-top:22px;padding-top:14px;border-top:1px solid #ffffff25;color:#aab8c8;font-size:12px;">
+   <span style="color:#ff9d00;">✓</span> Service Support
+   &nbsp; <span style="color:#ff9d00;">✓</span> Mechanic Network
+   &nbsp; <span style="color:#ff9d00;">✓</span> Bike Care
+  </div>
  </div>
- <div class="notice">Demo version: bookings are saved only on this device. Online booking, verified mechanic profiles and owner-only admin access need a secure backend before public launch.</div>
-</section>
-<section id="booking" class="section">
- <h2>Book a Bike Service</h2><p class="muted">Fill in your details. This demo saves the request in this browser only.</p>
- <form id="bookingForm">
-  <label>Customer name<input name="name" required placeholder="Your full name"></label>
-  <label>Mobile number<input name="phone" required inputmode="tel" pattern="[0-9+ -]{10,15}" placeholder="10-digit mobile number"></label>
-  <label>City / PIN code<input name="location" required placeholder="e.g. Silchar, Assam"></label>
-  <label>Bike company and model<input name="bike" required placeholder="e.g. Hero Splendor Plus"></label>
-  <label>Service required<select name="service" required><option value="">Select service</option><option>General Service</option><option>Engine Oil Change</option><option>Brake Service</option><option>Chain Cleaning & Lubrication</option><option>Air Filter Cleaning</option><option>Engine / Starting Problem Diagnosis</option><option>Full Bike Checkup</option></select></label>
-  <label>Preferred date<input name="date" type="date" required></label>
-  <label>Describe the problem<textarea name="issue" placeholder="Tell us what is happening with your bike"></textarea></label>
-  <button class="btn" type="submit">Submit Booking Request</button>
- </form><div id="bookingResult" class="notice hidden"></div>
-</section>
- <section id="support" class="section">
-  <h2>Customer Support</h2>
-  <p class="muted">Send a message to MOTOZONE AZ Admin.</p>
 
-  <div class="card">
-    <textarea id="supportMessage" placeholder="Apni problem ya message likhiye..." rows="4"></textarea>
-    <button class="btn" id="sendSupportBtn">Send Message</button>
-    <p id="supportResult"></p>
-  </div>
+ <h2 style="margin:25px 0 14px;">Explore Our Services</h2>
 
-  <h3>My Support Messages</h3>
-  <div id="mySupportList" class="card">
-    Your messages will appear here.
-  </div>
+ <div class="grid">
+
+  <article class="card" onclick="showTab('booking')" style="cursor:pointer;border-top:3px solid #ff8a00;">
+   <div class="icon">🛠️</div>
+   <h3>Service Booking</h3>
+   <p>Book your bike service and submit your bike details and problems.</p>
+   <p style="color:#ff9d00;font-weight:800;margin-top:12px;">Book Now →</p>
+  </article>
+
+  <article class="card" onclick="showTab('prices')" style="cursor:pointer;border-top:3px solid #087cff;">
+   <div class="icon">₹</div>
+   <h3>Service Cost</h3>
+   <p>Explore service labour estimates and understand maintenance costs.</p>
+   <p style="color:#087cff;font-weight:800;margin-top:12px;">Check Prices →</p>
+  </article>
+
+  <article class="card" onclick="showTab('learn')" style="cursor:pointer;border-top:3px solid #21c982;">
+   <div class="icon">📘</div>
+   <h3>Bike Help</h3>
+   <p>Learn about engine problems, warning lights and common bike faults.</p>
+   <p style="color:#21c982;font-weight:800;margin-top:12px;">Learn More →</p>
+  </article>
+
+  <article class="card" onclick="showTab('mechanics')" style="cursor:pointer;border-top:3px solid #ff8a00;">
+   <div class="icon">👨‍🔧</div>
+   <h3>Find Mechanics</h3>
+   <p>Explore mechanic profiles and find verified two-wheeler professionals.</p>
+   <p style="color:#ff9d00;font-weight:800;margin-top:12px;">Explore →</p>
+  </article>
+
+ </div>
+
+ <div class="card" style="margin-top:18px;background:linear-gradient(120deg,#172b43,#101923);border:1px solid #315071;">
+  <h3 style="color:#ff9d00;">🏍️ Complete Bike Care</h3>
+  <p>From regular servicing to engine diagnosis, MOTOZONE AZ brings bike care services together.</p>
+  <button class="btn" onclick="showTab('support')" style="margin-top:14px;">Contact Support</button>
+ </div>
+
 </section>
+
  <section id="mybookings" class="section">
   <h2>My Bookings</h2>
   <p class="muted">View your service booking requests.</p>
