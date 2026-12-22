@@ -6,13 +6,78 @@
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
 <title>MOTOZONE AZ | Bike Care</title>
 <style>
- :root{--bg:#101820;--panel:#1b2935;--panel2:#243544;--text:#f5f7fa;--muted:#b7c3ce;--accent:#f59e0b;--line:#344654;--green:#34d399}
-*{box-sizing:border-box}body{margin:0;background:#0c141b;color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{background:linear-gradient(135deg,#101820,#263b4c);padding:22px 16px 18px;border-bottom:1px solid var(--line)}
-.wrap{max-width:980px;margin:auto;padding:0 14px}.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:14px;background:var(--accent);color:#111;display:grid;place-items:center;font-weight:1000;font-size:18px}.brand h1{font-size:22px;margin:0;letter-spacing:1px}.tag{font-size:11px;color:var(--accent);font-weight:800;letter-spacing:1.5px}
-header p{color:var(--muted);margin:14px 0 0}.nav{display:flex;gap:8px;overflow:auto;padding:14px 0}.nav button{white-space:nowrap;background:var(--panel);color:var(--text);border:1px solid var(--line);padding:10px 13px;border-radius:999px}
-.nav button.active{background:var(--accent);color:#111;border-color:var(--accent);font-weight:800}
-main{padding:8px 0 40px}.hero{background:linear-gradient(120deg,#243544,#17232e);border:1px solid var(--line);border-radius:20px;padding:20px;margin:10px 0 18px}.hero h2{font-size:26px;margin:0 0 8px}.hero p{color:var(--muted);margin:0 0 16px}.btn{border:0;border-radius:11px;background:var(--accent);color:#151515;padding:11px 15px;font-weight:800;cursor:pointer}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}.card h3{margin:0 0 7px;font-size:17px}.card p{margin:0;color:var(--muted);line-height:1.5}.icon{font-size:25px;margin-bottom:8px}.section{display:none}.section.active{display:block}.section h2{font-size:22px;margin:12px 0}.muted{color:var(--muted)}form{display:grid;gap:11px;max-width:620px}label{display:grid;gap:6px;color:var(--muted);font-size:13px}input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0e1820;color:var(--text);font:inherit}textarea{min-height:85px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}td:last-child,th:last-child{text-align:right}.price{color:var(--green);font-weight:800}.notice{background:#352b18;border:1px solid #74531b;padding:12px;border-radius:12px;color:#fbd38d;font-size:13px;margin:12px 0}.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.small{font-size:12px;color:var(--muted)}footer{border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:12px}.hidden{display:none!important}
+
+:root{
+  --bg:#080d14;
+  --panel:#141e2b;
+  --panel2:#1c2b3d;
+  --text:#f5f7fa;
+  --muted:#aab8c8;
+  --accent:#ff8a00;
+  --blue:#087cff;
+  --line:#29394d;
+  --green:#21c982;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(135deg,#05080d,#14263b);padding:24px 16px;border-bottom:2px solid var(--accent)}
+.wrap{max-width:1100px;margin:auto;padding:0 14px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,#ff9d00,#ff5100);color:#111;display:grid;place-items:center;font-weight:1000;font-size:20px;box-shadow:0 5px 20px #ff8a0040}
+.brand h1{font-size:24px;margin:0;letter-spacing:1px}
+.tag{font-size:11px;color:#ff9d00;font-weight:900;letter-spacing:1.5px}
+header p{color:var(--muted);margin:14px 0 0}
+.nav{display:flex;gap:9px;overflow-x:auto;padding:14px 0;scrollbar-width:none}
+.nav button{white-space:nowrap;background:var(--panel);color:var(--text);border:1px solid var(--line);padding:12px 16px;border-radius:13px;font-weight:700;cursor:pointer}
+.nav button.active{background:linear-gradient(135deg,#087cff,#0054d6);color:white;border-color:#087cff}
+main{padding:12px 0 45px}
+.hero{background:linear-gradient(120deg,#172b43,#101923);border:1px solid #315071;border-radius:22px;padding:24px 20px;margin:10px 0 20px;box-shadow:0 10px 30px #0005}
+.hero h2{font-size:28px;margin:0 0 10px;color:white}
+.hero p{color:var(--muted);margin:0 0 18px;line-height:1.6}
+.btn{border:0;border-radius:12px;background:linear-gradient(135deg,#ff9d00,#ff6500);color:#111;padding:12px 17px;font-weight:900;cursor:pointer}
+.btn.secondary{background:linear-gradient(135deg,#087cff,#0755c5);color:white;border:1px solid #268cff}
+button{transition:transform .15s,opacity .15s}
+button:active{transform:scale(.97)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.card{background:linear-gradient(145deg,#182536,#111a26);border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 6px 18px #0003}
+.card h3{margin:0 0 9px;font-size:18px;color:white}
+.card p{margin:0;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}
+.icon{font-size:28px;margin-bottom:10px}
+.section{display:none}
+.section.active{display:block}
+.section h2{font-size:23px;margin:15px 0;color:white}
+.muted{color:var(--muted)}
+form{display:grid;gap:12px;max-width:650px}
+label{display:grid;gap:7px;color:#d1dce8;font-size:13px;font-weight:600}
+input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #34465c;background:#0b1420;color:white;font:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #087cff25}
+textarea{min-height:90px}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}
+td:last-child,th:last-child{text-align:right}
+.price{color:var(--green);font-weight:900}
+.notice{background:#302413;border:1px solid #94621c;padding:13px;border-radius:13px;color:#ffd18a;font-size:13px;margin:13px 0}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.small{font-size:12px;color:var(--muted)}
+#authBox{max-width:480px;margin:25px auto!important;padding:25px!important;background:linear-gradient(145deg,#182536,#0b121d)!important;border:1px solid #34465c;box-shadow:0 12px 35px #0007}
+#authBox h2{font-size:28px;letter-spacing:1px}
+#authBox button{border-radius:12px;font-weight:800}
+footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:12px}
+.hidden{display:none!important}
+@media(max-width:600px){
+  header{padding:19px 13px}
+  .brand h1{font-size:21px}
+  .hero{padding:20px 16px}
+  .hero h2{font-size:24px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card{padding:13px}
+  .card h3{font-size:16px}
+  #authBox{margin:15px!important;padding:20px!important}
+  table{font-size:13px}
+}
+
 </style>
 </head>
 <body>
