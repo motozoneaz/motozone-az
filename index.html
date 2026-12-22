@@ -921,6 +921,7 @@ document.getElementById('inProgressBookings').textContent =
       <b>${i + 1}. ${escapeHtml(b.customer_name)}</b><br>
       <span class="small">
         Mobile: ${escapeHtml(b.customer_phone)}<br>
+        PIN Code: ${escapeHtml(b.pincode || 'Not provided')}<br>
         Booking ID: ${escapeHtml(b.id)}<br>
         Location: ${escapeHtml(b.location)}<br>
         Bike: ${escapeHtml(b.bike_name)} · ${escapeHtml(b.bike_model)}<br>
