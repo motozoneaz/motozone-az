@@ -677,37 +677,42 @@ const croppedPhotoFile = new File(
   submitBtn.textContent = 'Submit Registration';
 }
 });
-function showTab(id){
+
+function showTab(id) {
   const authBox = document.getElementById('authBox');
   const adminTab = document.querySelector('[data-tab="admin"]');
 
-  if(authBox && authBox.style.display !== 'none'){
+  if (authBox && getComputedStyle(authBox).display !== 'none') {
     alert('Please login first.');
     return;
   }
 
-  if(id === 'admin' && (!adminTab || adminTab.style.display === 'none')){
-   if(
-  (id === 'adminrequests' || id === 'adminverified') &&
-  (!adminTab || adminTab.style.display === 'none')
-){
-  alert('Admin access only.');
-  return;
-}
+  if (
+    (id === 'admin' || id === 'adminrequests' || id === 'adminverified') &&
+    (!adminTab || getComputedStyle(adminTab).display === 'none')
+  ) {
     alert('Admin access only.');
     return;
   }
 
-  document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));
-  tabs.forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
- if(id==='admin')renderBookings();
- if(id==='admin')renderAdminSupport();
- if(id==='adminrequests' || id==='adminverified')renderAdminMechanics();
- if(id==='mybookings')renderMyBookings();
- if(id==='support')renderMySupportMessages();
- if(id==='mechanicregister')renderMechanicProfile();
-  window.scrollTo({top:0,behavior:'smooth'});
+  document.querySelectorAll('.section').forEach(s => {
+    s.classList.toggle('active', s.id === id);
+  });
+
+  document.querySelectorAll('[data-tab]').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === id);
+  });
+
+  if (id === 'admin') renderBookings();
+  if (id === 'admin') renderAdminSupport();
+  if (id === 'adminrequests' || id === 'adminverified') renderAdminMechanics();
+  if (id === 'mybookings') renderMyBookings();
+  if (id === 'support') renderMySupportMessages();
+  if (id === 'mechanicregister') renderMechanicProfile();
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
 async function renderMyBookings() {
   const box = document.getElementById('myBookingList');
   box.textContent = 'Loading your bookings...';
