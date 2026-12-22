@@ -1122,12 +1122,44 @@ async function renderAdminMechanics() {
     m.profile_verification === 'verified'
   );
 
-  async function makeCard(m, isVerified) {
+  function getMechanicId(m) {
+    return 'MZA-MEC-' +
+      m.id.replaceAll('-', '').slice(0, 10).toUpperCase();
+  }
+
+  function openWhatsApp(m) {
+    let phone = String(m.phone || '').replace(/\D/g, '');
+
+    if (phone.length === 10) phone = '91' + phone;
+
+    if (!phone) {
+      alert('Mechanic mobile number not available.');
+      return;
+    }
+
+    const message = encodeURIComponent(
+      'Hello ' + (m.full_name || 'Mechanic') +
+      ', MOTOZONE AZ Verification Center se message hai. Mechanic ID: ' +
+      getMechanicId(m)
+    );
+
+    window.open(
+      'https://wa.me/' + phone + '?text=' + message,
+      '_blank'
+    );
+  }
+
+  async function showProfile(m, isVerified, box) {
+    box.replaceChildren();
+
+    const back = document.createElement('button');
+    back.className = 'btn secondary';
+    back.textContent = '← Back to Mechanic List';
+    back.onclick = () => renderAdminMechanics();
+    box.appendChild(back);
+
     const card = document.createElement('div');
     card.className = 'card';
-
-    const mechanicId = 'MZA-MEC-' +
-      m.id.replaceAll('-', '').slice(0, 10).toUpperCase();
 
     if (m.profile_photo_url) {
       const { data: photoData } = await supabaseClient.storage
@@ -1139,7 +1171,7 @@ async function renderAdminMechanics() {
         img.src = photoData.signedUrl;
         img.alt = 'Mechanic Photo';
         img.style.cssText =
-          'width:120px;height:120px;object-fit:cover;border-radius:12px;';
+          'width:130px;height:130px;object-fit:cover;border-radius:12px;';
         card.appendChild(img);
       }
     }
@@ -1149,7 +1181,7 @@ async function renderAdminMechanics() {
     card.appendChild(heading);
 
     const details = [
-      ['Mechanic ID', mechanicId],
+      ['Mechanic ID', getMechanicId(m)],
       ['Mobile', m.phone],
       ['Address', m.address],
       ['City', m.city],
@@ -1160,7 +1192,7 @@ async function renderAdminMechanics() {
       ['Qualification', m.qualification],
       ['Institute', m.institute_name],
       ['Course Completed', m.course_completed ? 'Yes' : 'No'],
-      ['Experience', m.experience_years],
+      ['Experience', m.experience_years ?? m.experience_of_year],
       ['Skills', m.skills],
       ['Warning Experience', m.warning_experience],
       ['Warning Level', m.warning_level],
@@ -1178,105 +1210,132 @@ async function renderAdminMechanics() {
       card.appendChild(p);
     });
 
-    if (!isVerified) {
-      const statusLabel = document.createElement('label');
-      statusLabel.textContent = 'Application Status';
-      const status = document.createElement('select');
+    const whatsapp = document.createElement('button');
+    whatsapp.className = 'btn';
+    whatsapp.textContent = 'WhatsApp Message';
+    whatsapp.onclick = () => openWhatsApp(m);
+    card.appendChild(whatsapp);
 
-      [
-        ['pending', 'Pending'],
-        ['in_progress', 'In Progress'],
-        ['accepted', 'Accepted'],
-        ['rejected', 'Rejected']
-      ].forEach(([value, label]) => {
-        const option = document.createElement('option');
-        option.value = value;
-        option.textContent = label;
-        status.appendChild(option);
-      });
+    const statusLabel = document.createElement('label');
+    statusLabel.textContent = 'Application Status';
 
-      status.value = m.application_status || 'pending';
-      statusLabel.appendChild(status);
-      card.appendChild(statusLabel);
+    const status = document.createElement('select');
 
-      const verifyLabel = document.createElement('label');
-      verifyLabel.textContent = 'Profile Verification';
-      const verification = document.createElement('select');
+    [
+      ['pending', 'Pending'],
+      ['in_progress', 'In Progress'],
+      ['accepted', 'Accepted'],
+      ['rejected', 'Rejected']
+    ].forEach(([value, label]) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      status.appendChild(option);
+    });
 
-      [
-        ['not_verified', 'Not Verified'],
-        ['verified', 'Verified']
-      ].forEach(([value, label]) => {
-        const option = document.createElement('option');
-        option.value = value;
-        option.textContent = label;
-        verification.appendChild(option);
-      });
+    status.value = m.application_status || 'pending';
+    statusLabel.appendChild(status);
+    card.appendChild(statusLabel);
 
-      verification.value = m.profile_verification || 'not_verified';
-      verifyLabel.appendChild(verification);
-      card.appendChild(verifyLabel);
+    const verifyLabel = document.createElement('label');
+    verifyLabel.textContent = 'Profile Verification';
 
-      const notes = document.createElement('textarea');
-      notes.placeholder = 'Admin Notes';
-      notes.value = m.admin_notes || '';
-      card.appendChild(notes);
+    const verification = document.createElement('select');
 
-      const save = document.createElement('button');
-      save.className = 'btn';
-      save.textContent = 'Save Verification';
+    [
+      ['not_verified', 'Not Verified'],
+      ['verified', 'Verified']
+    ].forEach(([value, label]) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      verification.appendChild(option);
+    });
 
-      save.addEventListener('click', async () => {
-        save.disabled = true;
-        save.textContent = 'Saving...';
+    verification.value = m.profile_verification || 'not_verified';
+    verifyLabel.appendChild(verification);
+    card.appendChild(verifyLabel);
 
-        const { error } = await supabaseClient
-          .from('mechanics')
-          .update({
-            application_status: status.value,
-            profile_verification: verification.value,
-            admin_notes: notes.value
-          })
-          .eq('id', m.id);
+    const notes = document.createElement('textarea');
+    notes.placeholder = 'Admin Notes';
+    notes.value = m.admin_notes || '';
+    card.appendChild(notes);
 
-        if (error) {
-          alert('Update failed: ' + error.message);
-          save.disabled = false;
-          save.textContent = 'Save Verification';
-          return;
-        }
+    const save = document.createElement('button');
+    save.className = 'btn';
+    save.textContent = 'Save Verification';
 
-        alert('Mechanic profile updated!');
-        await renderAdminMechanics();
-      });
+    save.onclick = async () => {
+      save.disabled = true;
+      save.textContent = 'Saving...';
 
-      card.appendChild(save);
-    } else {
+      const { error } = await supabaseClient
+        .from('mechanics')
+        .update({
+          application_status: status.value,
+          profile_verification: verification.value,
+          admin_notes: notes.value
+        })
+        .eq('id', m.id);
+
+      if (error) {
+        alert('Update failed: ' + error.message);
+        save.disabled = false;
+        save.textContent = 'Save Verification';
+        return;
+      }
+
+      alert('Mechanic profile updated!');
+      await renderAdminMechanics();
+    };
+
+    card.appendChild(save);
+    box.appendChild(card);
+  }
+
+  function makeListCard(m, isVerified, box) {
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const idButton = document.createElement('button');
+    idButton.className = 'btn secondary';
+    idButton.textContent = getMechanicId(m);
+    idButton.onclick = () => showProfile(m, isVerified, box);
+    card.appendChild(idButton);
+
+    const name = document.createElement('p');
+    name.textContent = m.full_name || 'Mechanic';
+    card.appendChild(name);
+
+    const whatsapp = document.createElement('button');
+    whatsapp.className = 'btn';
+    whatsapp.textContent = 'WhatsApp Message';
+    whatsapp.onclick = () => openWhatsApp(m);
+    card.appendChild(whatsapp);
+
+    if (isVerified) {
       const badge = document.createElement('p');
       badge.textContent = 'VERIFIED MOTOZONE AZ MECHANIC';
       card.appendChild(badge);
     }
 
-    return card;
+    box.appendChild(card);
   }
 
   if (requests.length === 0) {
     requestsBox.textContent = 'No mechanic applications found.';
   } else {
-    for (const m of requests) {
-      requestsBox.appendChild(await makeCard(m, false));
-    }
+    requests.forEach(m => makeListCard(m, false, requestsBox));
   }
 
   if (verified.length === 0) {
     verifiedBox.textContent = 'No verified mechanics yet.';
   } else {
-    for (const m of verified) {
-      verifiedBox.appendChild(await makeCard(m, true));
-    }
+    verified.forEach(m => makeListCard(m, true, verifiedBox));
   }
 }
 
+  
 const recoveryLink =
   new URL(window.location.href).searchParams.has('code') ||
   window.location.hash.includes('type=recovery') ||
