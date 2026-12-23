@@ -1306,7 +1306,19 @@ async function searchVerifiedMechanics(type) {
 
     const mechanicId = 'MZA-MEC-' +
       m.id.replaceAll('-', '').slice(0, 10).toUpperCase();
+if (m.profile_photo_url) {
+  const img = document.createElement('img');
 
+  img.src = supabaseClient.storage
+    .from('mechanic-photos')
+    .getPublicUrl(m.profile_photo_url).data.publicUrl;
+
+  img.alt = 'Mechanic Photo';
+  img.style.cssText =
+    'width:120px;height:120px;object-fit:cover;border-radius:12px;margin-bottom:12px;';
+
+  card.appendChild(img);
+}
     const heading = document.createElement('h3');
     heading.textContent = m.full_name || 'Mechanic';
     card.appendChild(heading);
