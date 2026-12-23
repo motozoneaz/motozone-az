@@ -1252,7 +1252,87 @@ async function renderMechanicProfile() {
 
   profileDetails.appendChild(details);
 }
+async function searchVerifiedMechanics(type) {
+  const box = document.getElementById('customerMechanicList');
+  box.textContent = 'Searching verified mechanics...';
 
+  let query = supabaseClient
+    .from('mechanics')
+    .select('*')
+    .eq('application_status', 'accepted')
+    .eq('profile_verification', 'verified');
+
+  if (type === 'name') {
+    const name = document.getElementById('mechanicNameSearch').value.trim();
+
+    if (!name) {
+      box.textContent = 'Please enter mechanic name.';
+      return;
+    }
+
+    query = query.ilike('full_name', '%' + name + '%');
+  }
+
+  if (type === 'pin') {
+    const pin = document.getElementById('mechanicPinSearch').value.trim();
+
+    if (!/^[0-9]{6}$/.test(pin)) {
+      box.textContent = 'Please enter a valid 6 digit PIN code.';
+      return;
+    }
+
+    query = query.eq('pin_code', pin);
+  }
+
+  const { data, error } = await query.order('created_at', {
+    ascending: false
+  });
+
+  if (error) {
+    box.textContent = 'Search error: ' + error.message;
+    return;
+  }
+
+  box.replaceChildren();
+
+  if (!data || data.length === 0) {
+    box.textContent = 'No verified mechanics found.';
+    return;
+  }
+
+  data.forEach(m => {
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const mechanicId = 'MZA-MEC-' +
+      m.id.replaceAll('-', '').slice(0, 10).toUpperCase();
+
+    const heading = document.createElement('h3');
+    heading.textContent = m.full_name || 'Mechanic';
+    card.appendChild(heading);
+
+    const details = [
+      'Mechanic ID: ' + mechanicId,
+      'City: ' + (m.city || 'Not provided'),
+      'District: ' + (m.district || 'Not provided'),
+      'State: ' + (m.state || 'Not provided'),
+      'PIN Code: ' + (m.pin_code || 'Not provided'),
+      'Skills: ' + (m.skills || 'Not provided')
+    ];
+
+    details.forEach(value => {
+      const p = document.createElement('p');
+      p.textContent = value;
+      card.appendChild(p);
+    });
+
+    const badge = document.createElement('p');
+    badge.textContent = 'VERIFIED MOTOZONE AZ MECHANIC';
+    card.appendChild(badge);
+
+    box.appendChild(card);
+  });
+}
 async function renderAdminMechanics() {
   const requestsBox = document.getElementById('adminMechanicRequests');
   const verifiedBox = document.getElementById('verifiedMechanicList');
