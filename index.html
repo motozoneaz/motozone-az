@@ -1,4 +1,4 @@
-<!doctype html>
+f<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1300,48 +1300,55 @@ async function searchVerifiedMechanics(type) {
     return;
   }
 
-  data.forEach(m => {
-    const card = document.createElement('div');
-    card.className = 'card';
+for (const m of data) {
+  const card = document.createElement('div');
+  card.className = 'card';
 
-    const mechanicId = 'MZA-MEC-' +
-      m.id.replaceAll('-', '').slice(0, 10).toUpperCase();
-if (m.profile_photo_url) {
-  const img = document.createElement('img');
+  const mechanicId = 'MZA-MEC-' +
+    m.id.replaceAll('-', '').slice(0, 10).toUpperCase();
 
-  img.src = supabaseClient.storage
-    .from('mechanic-photos')
-    .getPublicUrl(m.profile_photo_url).data.publicUrl;
+  if (m.profile_photo_url) {
+    const { data: photoData, error: photoError } =
+      await supabaseClient.storage
+        .from('mechanic-photos')
+        .createSignedUrl(m.profile_photo_url, 3600);
 
-img.style.cssText =
-  'width:100px;height:100px;object-fit:cover;border-radius:12px;margin-bottom:12px;';
-  card.appendChild(img);
-}
-    const heading = document.createElement('h3');
-    heading.textContent = m.full_name || 'Mechanic';
-    card.appendChild(heading);
+    if (photoData?.signedUrl) {
+      const img = document.createElement('img');
+      img.src = photoData.signedUrl;
+      img.alt = 'Mechanic Profile Photo';
+      img.style.cssText =
+        'width:100px;height:100px;object-fit:cover;border-radius:12px;margin-bottom:12px;';
+      card.appendChild(img);
+    } else {
+      console.error('Mechanic photo error:', photoError);
+    }
+  }
 
-    const details = [
-      'Mechanic ID: ' + mechanicId,
-      'City: ' + (m.city || 'Not provided'),
-      'District: ' + (m.district || 'Not provided'),
-      'State: ' + (m.state || 'Not provided'),
-      'PIN Code: ' + (m.pin_code || 'Not provided'),
-      'Skills: ' + (m.skills || 'Not provided')
-    ];
+  const heading = document.createElement('h3');
+  heading.textContent = m.full_name || 'Mechanic';
+  card.appendChild(heading);
 
-    details.forEach(value => {
-      const p = document.createElement('p');
-      p.textContent = value;
-      card.appendChild(p);
-    });
+  const details = [
+    'Mechanic ID: ' + mechanicId,
+    'City: ' + (m.city || 'Not provided'),
+    'District: ' + (m.district || 'Not provided'),
+    'State: ' + (m.state || 'Not provided'),
+    'PIN Code: ' + (m.pin_code || 'Not provided'),
+    'Skills: ' + (m.skills || 'Not provided')
+  ];
 
-    const badge = document.createElement('p');
-    badge.textContent = 'VERIFIED MOTOZONE AZ MECHANIC';
-    card.appendChild(badge);
-
-    box.appendChild(card);
+  details.forEach(value => {
+    const p = document.createElement('p');
+    p.textContent = value;
+    card.appendChild(p);
   });
+
+  const badge = document.createElement('p');
+  badge.textContent = 'VERIFIED MOTOZONE AZ MECHANIC';
+  card.appendChild(badge);
+
+  box.appendChild(card);
 }
 async function renderAdminMechanics() {
   const requestsBox = document.getElementById('adminMechanicRequests');
