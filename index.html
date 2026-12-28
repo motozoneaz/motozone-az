@@ -1348,7 +1348,48 @@ for (const m of data) {
   const badge = document.createElement('p');
   badge.textContent = 'VERIFIED MOTOZONE AZ MECHANIC';
   card.appendChild(badge);
-  
+  const requestBtn = document.createElement('button');
+requestBtn.className = 'btn';
+requestBtn.textContent = 'Fast Message';
+
+requestBtn.onclick = async () => {
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    alert('Please login first.');
+    return;
+  }
+
+  const { data: existing } = await supabaseClient
+    .from('message_threads')
+    .select('id, status')
+    .eq('customer_id', user.id)
+    .eq('mechanic_id', m.id)
+    .in('status', ['pending', 'approved']);
+
+  if (existing && existing.length > 0) {
+    alert('Aapki request pehle se maujood hai. Status: ' + existing[0].status);
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('message_threads')
+    .insert({
+      customer_id: user.id,
+      mechanic_id: m.id,
+      status: 'pending'
+    });
+
+  if (error) {
+    alert('Request failed: ' + error.message);
+    return;
+  }
+
+  alert('Message request sent. Admin approval pending.');
+};
+
+card.appendChild(requestBtn);
 box.appendChild(card);
 }
 }
