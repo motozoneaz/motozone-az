@@ -769,12 +769,12 @@ function showTab(id) {
   }
 
   if (
-    (id === 'admin' || id === 'adminrequests' || id === 'adminverified') &&
-    (!adminTab || getComputedStyle(adminTab).display === 'none')
-  ) {
-    alert('Admin access only.');
-    return;
-  }
+  (id === 'admin' || id === 'adminrequests' || id === 'adminverified' || id === 'adminmessages') &&
+  (!adminTab || getComputedStyle(adminTab).display === 'none')
+) {
+  alert('Admin access only.');
+  return;
+}
 
   document.querySelectorAll('.section').forEach(s => {
     s.classList.toggle('active', s.id === id);
