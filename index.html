@@ -772,6 +772,7 @@ function showTab(id) {
   if (id === 'mybookings') renderMyBookings();
   if (id === 'support') renderMySupportMessages();
   if (id === 'mechanicregister') renderMechanicProfile();
+  if (id === 'mechanics') searchVerifiedMechanics('all');
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
