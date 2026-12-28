@@ -1254,8 +1254,8 @@ async function renderMechanicProfile() {
 }
 async function searchVerifiedMechanics(type) {
   const box = document.getElementById('customerMechanicList');
-  box.textContent = 'Searching verified mechanics...';
 
+box.textContent = 'Loading all verified mechanics...';
   let query = supabaseClient
     .from('mechanics')
     .select('*')
