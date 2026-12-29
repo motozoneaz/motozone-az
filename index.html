@@ -759,10 +759,9 @@ const croppedPhotoFile = new File(
 }
 });
 
-function showTab(id) {
+  function showTab(id) {
   const authBox = document.getElementById('authBox');
   const adminTab = document.querySelector('[data-tab="admin"]');
-
   if (authBox && getComputedStyle(authBox).display !== 'none') {
     alert('Please login first.');
     return;
@@ -770,7 +769,8 @@ function showTab(id) {
 
   if (
   (id === 'admin' || id === 'adminrequests' || id === 'adminverified' || id === 'adminmessages') &&
-    if (id === 'adminmessages') renderAdminMessageRequests();
+  if (id === 'adminmessages') renderAdminMessageRequests();
+  if (id === 'mybookings') renderMyBookings();
   (!adminTab || getComputedStyle(adminTab).display === 'none')
 ) {
   alert('Admin access only.');
@@ -792,7 +792,6 @@ function showTab(id) {
   if (id === 'support') renderMySupportMessages();
   if (id === 'mechanicregister') renderMechanicProfile();
   if (id === 'mechanics') searchVerifiedMechanics('all');
-
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 async function renderAdminMessageRequests() {
