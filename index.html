@@ -795,7 +795,105 @@ function showTab(id) {
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+async function renderAdminMessageRequests() {
+  const box = document.getElementById('adminMessageRequests');
+  box.textContent = 'Loading message requests...';
 
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    box.textContent = 'Please login first.';
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from('message_threads')
+    .select('id, customer_id, mechanic_id, status, created_at')
+    .eq('status', 'pending')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    box.textContent = 'Request loading failed: ' + error.message;
+    return;
+  }
+
+  box.replaceChildren();
+
+  if (!data || data.length === 0) {
+    box.textContent = 'No pending message requests.';
+    return;
+  }
+
+  for (const request of data) {
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const { data: mechanic } = await supabaseClient
+      .from('mechanics')
+      .select('full_name')
+      .eq('id', request.mechanic_id)
+      .maybeSingle();
+
+    const details = document.createElement('p');
+    details.textContent =
+      'Mechanic: ' + (mechanic?.full_name || 'Unknown') +
+      ' | Customer ID: ' + request.customer_id +
+      ' | Status: ' + request.status;
+
+    card.appendChild(details);
+
+    const approveBtn = document.createElement('button');
+    approveBtn.className = 'btn';
+    approveBtn.textContent = 'Approve';
+
+    approveBtn.onclick = async () => {
+      const { error } = await supabaseClient
+        .from('message_threads')
+        .update({
+          status: 'approved',
+          admin_reviewed_by: user.id,
+          admin_reviewed_at: new Date().toISOString()
+        })
+        .eq('id', request.id);
+
+      if (error) {
+        alert('Approval failed: ' + error.message);
+        return;
+      }
+
+      alert('Message request approved.');
+      renderAdminMessageRequests();
+    };
+
+    const rejectBtn = document.createElement('button');
+    rejectBtn.className = 'btn secondary';
+    rejectBtn.textContent = 'Reject';
+
+    rejectBtn.onclick = async () => {
+      const { error } = await supabaseClient
+        .from('message_threads')
+        .update({
+          status: 'rejected',
+          admin_reviewed_by: user.id,
+          admin_reviewed_at: new Date().toISOString()
+        })
+        .eq('id', request.id);
+
+      if (error) {
+        alert('Rejection failed: ' + error.message);
+        return;
+      }
+
+      alert('Message request rejected.');
+      renderAdminMessageRequests();
+    };
+
+    card.appendChild(approveBtn);
+    card.appendChild(rejectBtn);
+    box.appendChild(card);
+  }
+}
 async function renderMyBookings() {
   const box = document.getElementById('myBookingList');
   box.textContent = 'Loading your bookings...';
