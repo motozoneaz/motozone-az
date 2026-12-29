@@ -762,20 +762,20 @@ const croppedPhotoFile = new File(
   function showTab(id) {
   const authBox = document.getElementById('authBox');
   const adminTab = document.querySelector('[data-tab="admin"]');
+
   if (authBox && getComputedStyle(authBox).display !== 'none') {
     alert('Please login first.');
     return;
   }
 
   if (
-  (id === 'admin' || id === 'adminrequests' || id === 'adminverified' || id === 'adminmessages') &&
-  if (id === 'adminmessages') renderAdminMessageRequests();
-  if (id === 'mybookings') renderMyBookings();
-  (!adminTab || getComputedStyle(adminTab).display === 'none')
-) {
-  alert('Admin access only.');
-  return;
-}
+    (id === 'admin' || id === 'adminrequests' ||
+     id === 'adminverified' || id === 'adminmessages') &&
+    (!adminTab || getComputedStyle(adminTab).display === 'none')
+  ) {
+    alert('Admin access only.');
+    return;
+  }
 
   document.querySelectorAll('.section').forEach(s => {
     s.classList.toggle('active', s.id === id);
@@ -788,10 +788,12 @@ const croppedPhotoFile = new File(
   if (id === 'admin') renderBookings();
   if (id === 'admin') renderAdminSupport();
   if (id === 'adminrequests' || id === 'adminverified') renderAdminMechanics();
+  if (id === 'adminmessages') renderAdminMessageRequests();
   if (id === 'mybookings') renderMyBookings();
   if (id === 'support') renderMySupportMessages();
   if (id === 'mechanicregister') renderMechanicProfile();
   if (id === 'mechanics') searchVerifiedMechanics('all');
+
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 async function renderAdminMessageRequests() {
