@@ -770,6 +770,7 @@ function showTab(id) {
 
   if (
   (id === 'admin' || id === 'adminrequests' || id === 'adminverified' || id === 'adminmessages') &&
+    if (id === 'adminmessages') renderAdminMessageRequests();
   (!adminTab || getComputedStyle(adminTab).display === 'none')
 ) {
   alert('Admin access only.');
