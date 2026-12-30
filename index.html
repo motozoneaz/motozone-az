@@ -1419,23 +1419,7 @@ async function loadUserRole(userId) {
 
   document.querySelector('[data-tab="mechanicregister"]').style.display =
     isAdmin ? 'none' : 'inline-block';
-}
-const isAdmin = roleData.role === 'admin';
 
-document.getElementById('authBox').style.display = 'none';
-document.getElementById('logoutBtn').style.display = 'inline-block';
-
-document.querySelector('[data-tab="admin"]').style.display =
-  isAdmin ? 'inline-block' : 'none';
-
-document.querySelector('[data-tab="mechanics"]').style.display =
-  isAdmin ? 'none' : 'inline-block';
-
-document.querySelector('[data-tab="mechanicregister"]').style.display =
-  isAdmin ? 'none' : 'inline-block';
-
-  document.querySelector('[data-tab="mechanicregister"]').style.display =
-    isAdmin ? 'none' : 'inline-block';
 }
 async function renderMechanicProfile() {
   const { data: { user } } = await supabaseClient.auth.getUser();
