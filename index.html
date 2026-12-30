@@ -1478,7 +1478,7 @@ requestBtn.onclick = async () => {
     await supabaseClient.auth.getUser();
 
   if (userError || !user) {
-    alert('Please login first.');
+  requestBtn.textContent = 'CM Message Centre';
     return;
   }
 
@@ -1507,9 +1507,9 @@ requestBtn.onclick = async () => {
     return;
   }
 
-alert('Your message request has been sent successfully! Please wait a few minutes while MOTOZONE AZ reviews and approves your request.');
+alert('Your Customer & Mechanic Message request has been sent successfully! Please wait for MOTOZONE AZ Owner approval.');
 };
-
+  
 card.appendChild(requestBtn);
 box.appendChild(card);
 }
