@@ -1374,7 +1374,7 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
   const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
   const msg = document.getElementById('authMessage');
-
+alert('Login button clicked!');
   msg.textContent = 'Logging in...';
 
   const { data, error } = await supabaseClient.auth.signInWithPassword({
@@ -1400,8 +1400,7 @@ async function loadUserRole(userId) {
 
   if (error) {
     document.getElementById('authMessage').textContent =
-      alert('Login button clicked!');
-      'Role loading failed: ' + error.message;
+    'Role loading failed: ' + error.message;
     return;
   }
 
