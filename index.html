@@ -581,6 +581,88 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-s
 </main>
 <footer><div class="wrap">© MOTOZONE AZ · Bike Care &amp; Service
 <script>
+  
+let activeMessageThreadId = null;
+
+async function openMechanicChat(threadId) {
+  activeMessageThreadId = threadId;
+  showTab('mechanicchat');
+  await loadMechanicChat();
+}
+
+async function loadMechanicChat() {
+  const box = document.getElementById('chatMessages');
+  box.textContent = 'Loading messages...';
+
+  const { data: messages, error } = await supabaseClient
+    .from('mechanic_messages')
+    .select('id, sender_id, message, created_at')
+    .eq('thread_id', activeMessageThreadId)
+    .order('created_at', { ascending: true });
+
+  if (error) {
+    box.textContent = 'Messages loading failed: ' + error.message;
+    return;
+  }
+
+  box.replaceChildren();
+
+  if (!messages || messages.length === 0) {
+    box.textContent = 'No messages yet. Start chatting!';
+    return;
+  }
+
+  const { data: { user } } = await supabaseClient.auth.getUser();
+
+  for (const item of messages) {
+    const p = document.createElement('p');
+    p.textContent =
+      (item.sender_id === user.id ? 'You: ' : 'Other: ') +
+      item.message;
+    box.appendChild(p);
+  }
+}
+
+document.getElementById('sendChatMessageBtn')
+  .addEventListener('click', async () => {
+    const input = document.getElementById('chatMessageInput');
+    const message = input.value.trim();
+
+    if (!activeMessageThreadId) {
+      alert('Please open an approved chat first.');
+      return;
+    }
+
+    if (!message) {
+      alert('Please type a message.');
+      return;
+    }
+
+    const { data: { user }, error: userError } =
+      await supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+      alert('Please login first.');
+      return;
+    }
+
+    const { error } = await supabaseClient
+      .from('mechanic_messages')
+      .insert({
+        thread_id: activeMessageThreadId,
+        sender_id: user.id,
+        message: message
+      });
+
+    if (error) {
+      alert('Message sending failed: ' + error.message);
+      return;
+    }
+
+    input.value = '';
+    await loadMechanicChat();
+  });
+
 const tabs=[...document.querySelectorAll('[data-tab]')];
 const mechanicPhotoInput = document.getElementById('mechanicPhoto');
 const cropBox = document.getElementById('photoCropBox');
