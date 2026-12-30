@@ -1599,7 +1599,17 @@ requestBtn.onclick = async () => {
     .eq('mechanic_id', m.id)
     .in('status', ['pending', 'approved']);
 
-  if (existing && existing.length > 0) {
+  
+if (existing && existing.length > 0) {
+  if (existing[0].status === 'approved') {
+    openMechanicChat(existing[0].id);
+    return;
+  }
+
+  alert('Your request is waiting for MOTOZONE AZ Owner approval.');
+  return;
+}
+
     alert('Aapki request pehle se maujood hai. Status: ' + existing[0].status);
     return;
   }
