@@ -1400,6 +1400,7 @@ async function loadUserRole(userId) {
 
   if (error) {
     document.getElementById('authMessage').textContent =
+      alert('Login button clicked!');
       'Role loading failed: ' + error.message;
     return;
   }
