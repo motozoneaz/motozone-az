@@ -1355,33 +1355,38 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
   'sb_publishable_njwlQaPWhkxQ1myxbTZzlg_dh5BzGKo'
    );
    </script>
- <script>
- alert('MOTOZONE Script Loaded!');
+
+<script>
 document.getElementById('signupBtn').addEventListener('click', async () => {
-  const email = document.getElementById('authEmail').value;
+  const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
   const msg = document.getElementById('authMessage');
 
+  msg.textContent = 'Creating account...';
+
   const { error } = await supabaseClient.auth.signUp({
-    email: email,
-    password: password
+    email,
+    password,
+    options: {
+      emailRedirectTo: 'https://motozoneaz.github.io/motozone-az/'
+    }
   });
 
-  msg.textContent = error ? error.message : 'Account created! Email check karo.';
+  msg.textContent = error
+    ? error.message
+    : 'Account created! Email check karo.';
 });
-
 
 document.getElementById('loginBtn').addEventListener('click', async () => {
   const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
   const msg = document.getElementById('authMessage');
-alert('Login button clicked!');
-  console.log('Login event started');
+
   msg.textContent = 'Logging in...';
 
   const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email: email,
-    password: password
+    email,
+    password
   });
 
   if (error) {
@@ -1392,7 +1397,6 @@ alert('Login button clicked!');
   await loadUserRole(data.user.id);
 });
 
-  
 async function loadUserRole(userId) {
   const { data: roleData, error } = await supabaseClient
     .from('user_roles')
@@ -1402,7 +1406,7 @@ async function loadUserRole(userId) {
 
   if (error) {
     document.getElementById('authMessage').textContent =
-    'Role loading failed: ' + error.message;
+      'Role loading failed: ' + error.message;
     return;
   }
 
@@ -1419,8 +1423,9 @@ async function loadUserRole(userId) {
 
   document.querySelector('[data-tab="mechanicregister"]').style.display =
     isAdmin ? 'none' : 'inline-block';
-
 }
+</script>
+
 async function renderMechanicProfile() {
   const { data: { user } } = await supabaseClient.auth.getUser();
 
