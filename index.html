@@ -1390,18 +1390,34 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
   await loadUserRole(data.user.id);
 });
 
-  async function loadUserRole(userId) {
+  
+async function loadUserRole(userId) {
   const { data: roleData, error } = await supabaseClient
     .from('user_roles')
     .select('role')
     .eq('user_id', userId)
     .maybeSingle();
 
-  if (error || !roleData) {
+  if (error) {
     document.getElementById('authMessage').textContent =
-      error ? error.message : 'User role row not found.';
+      'Role loading failed: ' + error.message;
     return;
   }
+
+  const isAdmin = roleData?.role === 'admin';
+
+  document.getElementById('authBox').style.display = 'none';
+  document.getElementById('logoutBtn').style.display = 'inline-block';
+
+  document.querySelector('[data-tab="admin"]').style.display =
+    isAdmin ? 'inline-block' : 'none';
+
+  document.querySelector('[data-tab="mechanics"]').style.display =
+    isAdmin ? 'none' : 'inline-block';
+
+  document.querySelector('[data-tab="mechanicregister"]').style.display =
+    isAdmin ? 'none' : 'inline-block';
+}
 
   const isAdmin = roleData.role === 'admin';
 
