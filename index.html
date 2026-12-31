@@ -1425,7 +1425,7 @@ async function loadUserRole(userId) {
     isAdmin ? 'none' : 'inline-block';
 }
 </script>
-
+<script>
 async function renderMechanicProfile() {
   const { data: { user } } = await supabaseClient.auth.getUser();
 
@@ -1618,10 +1618,6 @@ if (existing && existing.length > 0) {
   alert('Your request is waiting for MOTOZONE AZ Owner approval.');
   return;
 }
-
-    alert('Aapki request pehle se maujood hai. Status: ' + existing[0].status);
-    return;
-  }
 
   const { error } = await supabaseClient
     .from('message_threads')
