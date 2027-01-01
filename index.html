@@ -584,91 +584,6 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-s
 </footer>
 
 <script>
-let activeMessageThreadId = null;
-
-document.getElementById('sendChatMessageBtn')
-  .addEventListener('click', async () => {
-    const input = document.getElementById('chatMessageInput');
-    const message = input.value.trim();
-
-    if (!activeMessageThreadId) {
-      alert('Please open an approved chat first.');
-      return;
-    }
-
-async function openMechanicChat(threadId) {
-  activeMessageThreadId = threadId;
-  showTab('mechanicchat');
-  await loadMechanicChat();
-}
-
-async function loadMechanicChat() {
-  const box = document.getElementById('chatMessages');
-  const input = document.getElementById('chatMessageInput');
-  const sendBtn = document.getElementById('sendChatMessageBtn');
-
-  box.textContent = 'Loading messages...';
-
-  const { data: { user }, error: userError } =
-    await supabaseClient.auth.getUser();
-
-  if (userError || !user) {
-    box.textContent = 'Please login first.';
-    input.disabled = true;
-    sendBtn.disabled = true;
-    return;
-  }
-
-  const { data: thread, error: threadError } =
-    await supabaseClient
-      .from('message_threads')
-      .select('customer_id, mechanic_id, status, customer_chat_hidden, mechanic_chat_hidden')
-      .eq('id', activeMessageThreadId)
-      .maybeSingle();
-
-  if (threadError || !thread) {
-    box.textContent = 'Chat details could not be loaded.';
-    input.disabled = true;
-    sendBtn.disabled = true;
-    return;
-  }
-
-  let chatHidden = false;
-
-  if (thread.customer_id === user.id) {
-    chatHidden = thread.customer_chat_hidden;
-  } else {
-    const { data: mechanic } = await supabaseClient
-      .from('mechanics')
-      .select('user_id')
-      .eq('id', thread.mechanic_id)
-      .maybeSingle();
-
-    if (!mechanic || mechanic.user_id !== user.id) {
-      box.textContent = 'You are not a participant in this chat.';
-      input.disabled = true;
-      sendBtn.disabled = true;
-      return;
-    }
-
-    chatHidden = thread.mechanic_chat_hidden;
-  }
-
-  if (thread.status !== 'approved') {
-    box.textContent = 'This chat is not approved yet.';
-    input.disabled = true;
-    sendBtn.disabled = true;
-    return;
-  }
-
-  if (chatHidden) {
-    box.textContent =
-      'Chat temporarily unavailable by MOTOZONE AZ.';
-    input.disabled = true;
-    sendBtn.disabled = true;
-    return;
-  }
-
 
 let activeMessageThreadId = null;
 
@@ -676,7 +591,7 @@ async function getChatAccess() {
   const { data: { user }, error: userError } =
     await supabaseClient.auth.getUser();
 
-  if (userError || !user) {
+  if (error || userError || !user) {
     return { allowed: false, message: 'Please login first.' };
   }
 
@@ -728,6 +643,98 @@ async function getChatAccess() {
 
   return { allowed: true, user };
 }
+
+async function openMechanicChat(threadId) {
+  activeMessageThreadId = threadId;
+  showTab('mechanicchat');
+  await loadMechanicChat();
+}
+
+async function loadMechanicChat() {
+  const box = document.getElementById('chatMessages');
+  const input = document.getElementById('chatMessageInput');
+  const sendBtn = document.getElementById('sendChatMessageBtn');
+
+  box.textContent = 'Loading messages...';
+
+  const access = await getChatAccess();
+
+  if (!access.allowed) {
+    box.textContent = access.message;
+    input.disabled = true;
+    sendBtn.disabled = true;
+    return;
+  }
+
+  input.disabled = false;
+  sendBtn.disabled = false;
+
+  const { data: messages, error } = await supabaseClient
+    .from('mechanic_messages')
+    .select('id, sender_id, message, created_at')
+    .eq('thread_id', activeMessageThreadId)
+    .order('created_at', { ascending: true });
+
+  if (error) {
+    box.textContent = 'Messages loading failed: ' + error.message;
+    return;
+  }
+
+  box.replaceChildren();
+
+  if (!messages || messages.length === 0) {
+    box.textContent = 'No messages yet. Start chatting!';
+    return;
+  }
+
+  for (const item of messages) {
+    const p = document.createElement('p');
+    p.textContent =
+      (item.sender_id === access.user.id ? 'You: ' : 'Other: ') +
+      item.message;
+    box.appendChild(p);
+  }
+}
+
+document.getElementById('sendChatMessageBtn')
+  .addEventListener('click', async () => {
+    const input = document.getElementById('chatMessageInput');
+    const message = input.value.trim();
+
+    if (!activeMessageThreadId) {
+      alert('Please open an approved chat first.');
+      return;
+    }
+
+    if (!message) {
+      alert('Please type a message.');
+      return;
+    }
+
+    const access = await getChatAccess();
+
+    if (!access.allowed) {
+      alert(access.message);
+      await loadMechanicChat();
+      return;
+    }
+
+    const { error } = await supabaseClient
+      .from('mechanic_messages')
+      .insert({
+        thread_id: activeMessageThreadId,
+        sender_id: access.user.id,
+        message: message
+      });
+
+    if (error) {
+      alert('Message sending failed: ' + error.message);
+      return;
+    }
+
+    input.value = '';
+    await loadMechanicChat();
+  });
 
 async function openMechanicChat(threadId) {
   activeMessageThreadId = threadId;
