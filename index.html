@@ -669,6 +669,88 @@ async function loadMechanicChat() {
     return;
   }
 
+
+let activeMessageThreadId = null;
+
+async function getChatAccess() {
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    return { allowed: false, message: 'Please login first.' };
+  }
+
+  const { data: thread, error: threadError } =
+    await supabaseClient
+      .from('message_threads')
+      .select('customer_id, mechanic_id, status, customer_chat_hidden, mechanic_chat_hidden')
+      .eq('id', activeMessageThreadId)
+      .maybeSingle();
+
+  if (threadError || !thread) {
+    return { allowed: false, message: 'Chat details could not be loaded.' };
+  }
+
+  let chatHidden = false;
+
+  if (thread.customer_id === user.id) {
+    chatHidden = thread.customer_chat_hidden;
+  } else {
+    const { data: mechanic } = await supabaseClient
+      .from('mechanics')
+      .select('user_id')
+      .eq('id', thread.mechanic_id)
+      .maybeSingle();
+
+    if (!mechanic || mechanic.user_id !== user.id) {
+      return {
+        allowed: false,
+        message: 'You are not a participant in this chat.'
+      };
+    }
+
+    chatHidden = thread.mechanic_chat_hidden;
+  }
+
+  if (thread.status !== 'approved') {
+    return {
+      allowed: false,
+      message: 'This chat is not approved yet.'
+    };
+  }
+
+  if (chatHidden) {
+    return {
+      allowed: false,
+      message: 'Chat temporarily unavailable by MOTOZONE AZ.'
+    };
+  }
+
+  return { allowed: true, user };
+}
+
+async function openMechanicChat(threadId) {
+  activeMessageThreadId = threadId;
+  showTab('mechanicchat');
+  await loadMechanicChat();
+}
+
+async function loadMechanicChat() {
+  const box = document.getElementById('chatMessages');
+  const input = document.getElementById('chatMessageInput');
+  const sendBtn = document.getElementById('sendChatMessageBtn');
+
+  box.textContent = 'Loading messages...';
+
+  const access = await getChatAccess();
+
+  if (!access.allowed) {
+    box.textContent = access.message;
+    input.disabled = true;
+    sendBtn.disabled = true;
+    return;
+  }
+
   input.disabled = false;
   sendBtn.disabled = false;
 
@@ -693,22 +775,32 @@ async function loadMechanicChat() {
   for (const item of messages) {
     const p = document.createElement('p');
     p.textContent =
-      (item.sender_id === user.id ? 'You: ' : 'Other: ') +
+      (item.sender_id === access.user.id ? 'You: ' : 'Other: ') +
       item.message;
     box.appendChild(p);
   }
 }
+
+document.getElementById('sendChatMessageBtn')
+  .addEventListener('click', async () => {
+    const input = document.getElementById('chatMessageInput');
+    const message = input.value.trim();
+
+    if (!activeMessageThreadId) {
+      alert('Please open an approved chat first.');
+      return;
+    }
 
     if (!message) {
       alert('Please type a message.');
       return;
     }
 
-    const { data: { user }, error: userError } =
-      await supabaseClient.auth.getUser();
+    const access = await getChatAccess();
 
-    if (userError || !user) {
-      alert('Please login first.');
+    if (!access.allowed) {
+      alert(access.message);
+      await loadMechanicChat();
       return;
     }
 
@@ -716,7 +808,7 @@ async function loadMechanicChat() {
       .from('mechanic_messages')
       .insert({
         thread_id: activeMessageThreadId,
-        sender_id: user.id,
+        sender_id: access.user.id,
         message: message
       });
 
