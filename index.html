@@ -908,6 +908,7 @@ const croppedPhotoFile = new File(
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
 async function renderAdminMessageRequests() {
   const box = document.getElementById('adminMessageRequests');
   box.textContent = 'Loading message requests...';
@@ -922,8 +923,16 @@ async function renderAdminMessageRequests() {
 
   const { data, error } = await supabaseClient
     .from('message_threads')
-    .select('id, customer_id, mechanic_id, status, created_at')
-    .eq('status', 'pending')
+    .select(`
+      id,
+      customer_id,
+      mechanic_id,
+      status,
+      created_at,
+      customer_chat_hidden,
+      mechanic_chat_hidden
+    `)
+    .in('status', ['pending', 'approved'])
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -934,7 +943,7 @@ async function renderAdminMessageRequests() {
   box.replaceChildren();
 
   if (!data || data.length === 0) {
-    box.textContent = 'No pending message requests.';
+    box.textContent = 'No message requests found.';
     return;
   }
 
@@ -956,57 +965,109 @@ async function renderAdminMessageRequests() {
 
     card.appendChild(details);
 
-    const approveBtn = document.createElement('button');
-    approveBtn.className = 'btn';
-    approveBtn.textContent = 'Approve';
+    if (request.status === 'pending') {
+      const approveBtn = document.createElement('button');
+      approveBtn.className = 'btn';
+      approveBtn.textContent = 'Approve';
 
-    approveBtn.onclick = async () => {
+      approveBtn.onclick = async () => {
+        const { error } = await supabaseClient
+          .from('message_threads')
+          .update({
+            status: 'approved',
+            admin_reviewed_by: user.id,
+            admin_reviewed_at: new Date().toISOString()
+          })
+          .eq('id', request.id);
+
+        if (error) {
+          alert('Approval failed: ' + error.message);
+          return;
+        }
+
+        alert('Message request approved.');
+        renderAdminMessageRequests();
+      };
+
+      const rejectBtn = document.createElement('button');
+      rejectBtn.className = 'btn secondary';
+      rejectBtn.textContent = 'Reject';
+
+      rejectBtn.onclick = async () => {
+        const { error } = await supabaseClient
+          .from('message_threads')
+          .update({
+            status: 'rejected',
+            admin_reviewed_by: user.id,
+            admin_reviewed_at: new Date().toISOString()
+          })
+          .eq('id', request.id);
+
+        if (error) {
+          alert('Rejection failed: ' + error.message);
+          return;
+        }
+
+        alert('Message request rejected.');
+        renderAdminMessageRequests();
+      };
+
+      card.appendChild(approveBtn);
+      card.appendChild(rejectBtn);
+    }
+
+    const customerBtn = document.createElement('button');
+    customerBtn.className = 'btn secondary';
+    customerBtn.textContent =
+      request.customer_chat_hidden
+        ? 'Unhide Customer Chat'
+        : 'Hide Customer Chat';
+
+    customerBtn.onclick = async () => {
       const { error } = await supabaseClient
         .from('message_threads')
         .update({
-          status: 'approved',
-          admin_reviewed_by: user.id,
-          admin_reviewed_at: new Date().toISOString()
+          customer_chat_hidden: !request.customer_chat_hidden
         })
         .eq('id', request.id);
 
       if (error) {
-        alert('Approval failed: ' + error.message);
+        alert('Customer chat setting failed: ' + error.message);
         return;
       }
 
-      alert('Message request approved.');
       renderAdminMessageRequests();
     };
 
-    const rejectBtn = document.createElement('button');
-    rejectBtn.className = 'btn secondary';
-    rejectBtn.textContent = 'Reject';
+    const mechanicBtn = document.createElement('button');
+    mechanicBtn.className = 'btn secondary';
+    mechanicBtn.textContent =
+      request.mechanic_chat_hidden
+        ? 'Unhide Mechanic Chat'
+        : 'Hide Mechanic Chat';
 
-    rejectBtn.onclick = async () => {
+    mechanicBtn.onclick = async () => {
       const { error } = await supabaseClient
         .from('message_threads')
         .update({
-          status: 'rejected',
-          admin_reviewed_by: user.id,
-          admin_reviewed_at: new Date().toISOString()
+          mechanic_chat_hidden: !request.mechanic_chat_hidden
         })
         .eq('id', request.id);
 
       if (error) {
-        alert('Rejection failed: ' + error.message);
+        alert('Mechanic chat setting failed: ' + error.message);
         return;
       }
 
-      alert('Message request rejected.');
       renderAdminMessageRequests();
     };
 
-    card.appendChild(approveBtn);
-    card.appendChild(rejectBtn);
+    card.appendChild(customerBtn);
+    card.appendChild(mechanicBtn);
     box.appendChild(card);
   }
 }
+
 async function renderMyBookings() {
   const box = document.getElementById('myBookingList');
   box.textContent = 'Loading your bookings...';
