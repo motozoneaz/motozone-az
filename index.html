@@ -695,10 +695,11 @@ async function loadMechanicChat() {
     box.appendChild(p);
   }
 }
-
 document.getElementById('sendChatMessageBtn')
-('MOTOZONE SEND BUTTON CLICKED');
   .addEventListener('click', async () => {
+
+    console.log('MOTOZONE SEND BUTTON CLICKED');
+
     const input = document.getElementById('chatMessageInput');
     const message = input.value.trim();
 
@@ -736,7 +737,6 @@ document.getElementById('sendChatMessageBtn')
     input.value = '';
     await loadMechanicChat();
   });
-
 function drawMechanicCrop() {
   if (!cropImage.src) return;
 
