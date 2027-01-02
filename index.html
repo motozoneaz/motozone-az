@@ -655,44 +655,49 @@ async function loadMechanicChat() {
   const input = document.getElementById('chatMessageInput');
   const sendBtn = document.getElementById('sendChatMessageBtn');
 
-  box.textContent = 'Loading messages...';
+  try {
+    box.textContent = 'Loading messages...';
 
-  const access = await getChatAccess();
+    const access = await getChatAccess();
 
-  if (!access.allowed) {
-    box.textContent = access.message;
-    input.disabled = true;
-    sendBtn.disabled = true;
-    return;
-  }
+    if (!access.allowed) {
+      box.textContent = access.message;
+      input.disabled = true;
+      sendBtn.disabled = true;
+      return;
+    }
 
-  input.disabled = false;
-  sendBtn.disabled = false;
+    input.disabled = false;
+    sendBtn.disabled = false;
 
-  const { data: messages, error } = await supabaseClient
-    .from('mechanic_messages')
-    .select('id, sender_id, message, created_at')
-    .eq('thread_id', activeMessageThreadId)
-    .order('created_at', { ascending: true });
+    const { data: messages, error } = await supabaseClient
+      .from('mechanic_messages')
+      .select('id, sender_id, message, created_at')
+      .eq('thread_id', activeMessageThreadId)
+      .order('created_at', { ascending: true });
 
-  if (error) {
-    box.textContent = 'Messages loading failed: ' + error.message;
-    return;
-  }
+    if (error) {
+      box.textContent = 'Messages loading failed: ' + error.message;
+      return;
+    }
 
-  box.replaceChildren();
+    box.replaceChildren();
 
-  if (!messages || messages.length === 0) {
-    box.textContent = 'No messages yet. Start chatting!';
-    return;
-  }
+    if (!messages || messages.length === 0) {
+      box.textContent = 'No messages yet. Start chatting!';
+      return;
+    }
 
-  for (const item of messages) {
-    const p = document.createElement('p');
-    p.textContent =
-      (item.sender_id === access.user.id ? 'You: ' : 'Other: ') +
-      item.message;
-    box.appendChild(p);
+    for (const item of messages) {
+      const p = document.createElement('p');
+      p.textContent =
+        (item.sender_id === access.user.id ? 'You: ' : 'Other: ') +
+        item.message;
+      box.appendChild(p);
+    }
+
+  } catch (err) {
+    box.textContent = 'Chat Error: ' + err.message;
   }
 }
 document.getElementById('sendChatMessageBtn')
