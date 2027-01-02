@@ -127,18 +127,18 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-s
  <div class="brand"><div class="logo">MZ</div><div><h1>MOTOZONE AZ</h1><div class="tag">YOUR BIKE CARE PARTNER</div></div></div>
  <p>Book service · Check prices · Learn bike care · Find mechanics across India</p>
  <nav class="nav" aria-label="Main navigation">
-<button class="active" data-tab="home">Home</button>
-<button data-tab="booking">Book Service</button>
-<button data-tab="mybookings">My Bookings</button>
-<button data-tab="support">Customer Support</button>
-<button data-tab="prices">Service Cost</button>
-<button data-tab="offers">Offers</button>
-<button data-tab="learn">Bike Help</button>
-<button data-tab="mechanics">Mechanics</button>
-<button data-tab="mechanicregister">Mechanic Registration</button>
-<button data-tab="admin" style="display:none;">Admin</button>
-<button id="logoutBtn" style="display:none;background:red;color:white;">Logout</button>
- </nav>
+  <button class="active" data-tab="home" onclick="showTab('home')">Home</button>
+  <button data-tab="booking" onclick="showTab('booking')">Book Service</button>
+  <button data-tab="mybookings" onclick="showTab('mybookings')">My Bookings</button>
+  <button data-tab="support" onclick="showTab('support')">Customer Support</button>
+  <button data-tab="prices" onclick="showTab('prices')">Service Cost</button>
+  <button data-tab="offers" onclick="showTab('offers')">Offers</button>
+  <button data-tab="learn" onclick="showTab('learn')">Bike Help</button>
+  <button data-tab="mechanics" onclick="showTab('mechanics')">Mechanics</button>
+  <button data-tab="mechanicregister" onclick="showTab('mechanicregister')">Mechanic Registration</button>
+  <button data-tab="admin" style="display:none;" onclick="showTab('admin')">Admin</button>
+  <button id="logoutBtn" style="display:none;background:red;color:white;">Logout</button>
+</nav>
 </div></header>
 <main class="wrap">
  <section id="offers" class="section">
