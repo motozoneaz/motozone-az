@@ -1249,7 +1249,7 @@ document.getElementById('sendSupportBtn').addEventListener('click', async () => 
   result.textContent = 'Message successfully sent!';
   renderMySupportMessages();
 });
-tabs.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+document.querySelectorAll('.nav [data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
 const form=document.getElementById('bookingForm');
 function getBookings(){try{return JSON.parse(localStorage.getItem('mza_demo_bookings')||'[]')}catch(e){return []}}
 async function renderBookings() {
